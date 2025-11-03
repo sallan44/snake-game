@@ -83,6 +83,7 @@ public sealed class NetworkConnection : IDisposable
         }
         catch (Exception)
         {
+            _writer.WriteLine("Failed to connect to host");
         }
     }
 
@@ -104,7 +105,7 @@ public sealed class NetworkConnection : IDisposable
         }
         catch (Exception)
         {
-            throw new InvalidOperationException;
+            throw new InvalidOperationException();
         }
         
     }
@@ -121,11 +122,11 @@ public sealed class NetworkConnection : IDisposable
     {
         try
         {
-            _reader.ReadLine();
+            return _reader.ReadLine();
         }
         catch (Exception)
         {
-            throw new InvalidOperationException;
+            throw new InvalidOperationException();
         }
     }
 
@@ -144,7 +145,10 @@ public sealed class NetworkConnection : IDisposable
                 _tcpClient.Dispose();
             }
         }
-        catch(Exception)
+        catch (Exception)
+        {
+            
+        }
         
     }
 
