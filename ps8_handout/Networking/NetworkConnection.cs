@@ -65,8 +65,7 @@ public sealed class NetworkConnection : IDisposable
     {
         get
         {
-            // TODO: implement this
-            throw new NotImplementedException();
+            return _tcpClient.Connected;
         }
     }
 
@@ -78,8 +77,13 @@ public sealed class NetworkConnection : IDisposable
     /// <param name="port"> The port, e.g., 11000. </param>
     public void Connect( string host, int port )
     {
-        // TODO: implement this
-        throw new NotImplementedException();
+        try
+        {
+            _tcpClient.Connect(host, port);
+        }
+        catch (Exception)
+        {
+        }
     }
 
 
@@ -94,8 +98,15 @@ public sealed class NetworkConnection : IDisposable
     /// <param name="message"> The string of characters to send. </param>
     public void Send( string message )
     {
-        // TODO: Implement this
-        throw new NotImplementedException();
+        try
+        {
+            _writer.WriteLine(message);
+        }
+        catch (Exception)
+        {
+            throw new InvalidOperationException;
+        }
+        
     }
 
 
@@ -108,8 +119,14 @@ public sealed class NetworkConnection : IDisposable
     /// <returns> The contents of the message. </returns>
     public string ReadLine( )
     {
-        // TODO: implement this
-        throw new NotImplementedException();
+        try
+        {
+            _reader.ReadLine();
+        }
+        catch (Exception)
+        {
+            throw new InvalidOperationException;
+        }
     }
 
     /// <summary>
@@ -118,8 +135,17 @@ public sealed class NetworkConnection : IDisposable
     /// </summary>
     public void Disconnect( )
     {
-        //TODO: implement this
-        throw new NotImplementedException();
+        try
+        {
+            if (IsConnected)
+            {
+                _reader.Dispose();
+                _writer.Dispose();
+                _tcpClient.Dispose();
+            }
+        }
+        catch(Exception)
+        
     }
 
     /// <summary>
