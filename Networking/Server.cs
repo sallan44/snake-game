@@ -22,7 +22,14 @@ public static class Server
     /// <param name="port"> The port (e.g., 11000) to listen on. </param>
     public static void StartServer( Action<NetworkConnection> handleConnect, int port )
     {
-        // TODO: Implement this
-        throw new NotImplementedException();
+        TcpListener listener = new TcpListener(IpAddress.Any, port);
+        listener.Start();
+        Console.WriteLine("Server Started");
+        
+        while (true)
+        {
+            TcpClient client = listener.AcceptTcpClient();
+            new Thread(() => handleConnect(new NetworkConnection(client))).Start();
+        }
     }
 }
