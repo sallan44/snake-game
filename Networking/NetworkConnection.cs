@@ -38,6 +38,7 @@ public sealed class NetworkConnection : IDisposable
     /// </param>
     public NetworkConnection( TcpClient tcpClient )
     {
+        Thread.Sleep(1000);
         _tcpClient = tcpClient;
         if ( IsConnected )
         {
@@ -61,13 +62,7 @@ public sealed class NetworkConnection : IDisposable
     /// <summary>
     /// Gets a value indicating whether the socket is connected.
     /// </summary>
-    public bool IsConnected
-    {
-        get
-        {
-            return _tcpClient.Connected;
-        }
-    }
+    public bool IsConnected => _tcpClient.Connected;
 
 
     /// <summary>
@@ -80,6 +75,10 @@ public sealed class NetworkConnection : IDisposable
         try
         {
             _tcpClient.Connect(host, port);
+            // Only establish the reader/writer if the provided TcpClient is already connected.
+            _reader = new StreamReader( _tcpClient.GetStream(), Encoding.UTF8 ); 
+            _writer = new StreamWriter( _tcpClient.GetStream(), Encoding.UTF8 ) { AutoFlush = true }; // AutoFlush ensures data is sent immediately
+            
         }
         catch (Exception)
         {
@@ -104,7 +103,7 @@ public sealed class NetworkConnection : IDisposable
         }
         catch (Exception)
         {
-            throw new InvalidOperationException;
+            throw new InvalidOperationException();
         }
         
     }
@@ -121,11 +120,11 @@ public sealed class NetworkConnection : IDisposable
     {
         try
         {
-            _reader.ReadLine();
+            return _reader.ReadLine();
         }
         catch (Exception)
         {
-            throw new InvalidOperationException;
+            throw new InvalidOperationException();
         }
     }
 
@@ -144,8 +143,10 @@ public sealed class NetworkConnection : IDisposable
                 _tcpClient.Dispose();
             }
         }
-        catch(Exception)
-        
+        catch (Exception)
+        {
+        }
+
     }
 
     /// <summary>
