@@ -77,14 +77,7 @@ public sealed class NetworkConnection : IDisposable
     /// <param name="port"> The port, e.g., 11000. </param>
     public void Connect( string host, int port )
     {
-        try
-        {
             _tcpClient.Connect(host, port);
-        }
-        catch (Exception)
-        {
-            _writer.WriteLine("Failed to connect to host");
-        }
     }
 
 
@@ -99,12 +92,10 @@ public sealed class NetworkConnection : IDisposable
     /// <param name="message"> The string of characters to send. </param>
     public void Send( string message )
     {
-        try
+        if (_tcpClient.Connected)
         {
             _writer.WriteLine(message);
-        }
-        catch (Exception)
-        {
+        } else {
             throw new InvalidOperationException();
         }
         
@@ -120,14 +111,15 @@ public sealed class NetworkConnection : IDisposable
     /// <returns> The contents of the message. </returns>
     public string ReadLine( )
     {
-        try
+        if (_tcpClient.Connected)
         {
             return _reader.ReadLine();
         }
-        catch (Exception)
+        else
         {
             throw new InvalidOperationException();
         }
+        
     }
 
     /// <summary>
@@ -136,18 +128,11 @@ public sealed class NetworkConnection : IDisposable
     /// </summary>
     public void Disconnect( )
     {
-        try
+        if (IsConnected)
         {
-            if (IsConnected)
-            {
-                _reader.Dispose();
-                _writer.Dispose();
-                _tcpClient.Dispose();
-            }
-        }
-        catch (Exception)
-        {
-            
+            _reader.Dispose();
+            _writer.Dispose();
+            _tcpClient.Close();
         }
         
     }
