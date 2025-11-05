@@ -82,7 +82,6 @@ public sealed class NetworkConnection : IDisposable
             // Only establish the reader/writer if the provided TcpClient is already connected.
             _reader = new StreamReader( _tcpClient.GetStream(), Encoding.UTF8 ); 
             _writer = new StreamWriter( _tcpClient.GetStream(), Encoding.UTF8 ) { AutoFlush = true }; // AutoFlush ensures data is sent immediately
-            
         }
         catch (Exception)
         {
@@ -103,16 +102,7 @@ public sealed class NetworkConnection : IDisposable
     {
         try
         {
-            if (!_nameSet)
-            {
-                _name = message;
-                _nameSet = true;
-            }
-            else
-            {
-                _writer.WriteLine(_name + ": " + message);
-            }
-                
+            _writer.WriteLine( message);
         }
         catch (Exception)
         {

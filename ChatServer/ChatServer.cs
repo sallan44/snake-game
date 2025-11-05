@@ -13,6 +13,8 @@ namespace Chatting;
 public abstract class ChatServer
 {
     
+    private static Dictionary<string,NetworkConnection> _connections = new Dictionary<string, NetworkConnection>();
+    
     /// <summary>
     ///   The main program.
     /// </summary>
@@ -34,16 +36,43 @@ public abstract class ChatServer
         // handle all messages until disconnect.
         try
         {
+            string name = null;
+            
             while ( true )
             {
-                var message = connection.ReadLine( );
-
-                connection.Send( message );
+                
+                if (name == null)
+                {
+                    name = connection.ReadLine();
+                    lock (_connections)
+                    {
+                        _connections.Add(name, connection);
+                        foreach (KeyValuePair<string, NetworkConnection> pair in _connections)
+                        {
+                            pair.Value.Send(name + " connected!");
+                        }
+                    }
+                    
+                    
+                }
+                else
+                {
+                    var message = connection.ReadLine();
+                    lock (_connections)
+                    {
+                        foreach (KeyValuePair<string, NetworkConnection> pair in _connections)
+                        {
+                            pair.Value.Send(name+ ": " + message);
+                        }
+                    }
+                    
+                }
+                
             }
         }
         catch ( Exception )
         {
-            // do anything necessary to handle a disconnected client in here
+            connection.Dispose();
         }
     }
 }
