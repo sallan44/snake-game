@@ -15,7 +15,7 @@ public sealed class NetworkConnection : IDisposable
     /// <summary>
     ///   The connection/socket abstraction
     /// </summary>
-    private TcpClient _tcpClient;
+    private readonly TcpClient _tcpClient;
 
     /// <summary>
     ///   Reading end of the connection
@@ -26,11 +26,6 @@ public sealed class NetworkConnection : IDisposable
     ///   Writing end of the connection
     /// </summary>
     private StreamWriter? _writer;
-
-    private string _name;
-
-    private bool _nameSet = false;
-
     /// <summary>
     ///   Initializes a new instance of the <see cref="NetworkConnection"/> class.
     ///   <para>

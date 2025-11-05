@@ -13,7 +13,7 @@ namespace Chatting;
 public abstract class ChatServer
 {
     
-    private static Dictionary<string,NetworkConnection> _connections = new Dictionary<string, NetworkConnection>();
+    private static readonly Dictionary<string,NetworkConnection> _connections = new();
     
     /// <summary>
     ///   The main program.
@@ -36,7 +36,7 @@ public abstract class ChatServer
         // handle all messages until disconnect.
         try
         {
-            string name = null;
+            string? name = null;
             
             while ( true )
             {
