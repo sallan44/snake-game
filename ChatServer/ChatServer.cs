@@ -12,6 +12,7 @@ namespace Chatting;
 /// </summary>
 public abstract class ChatServer
 {
+    
     /// <summary>
     ///   The main program.
     /// </summary>
@@ -37,7 +38,7 @@ public abstract class ChatServer
             {
                 var message = connection.ReadLine( );
 
-                connection.Send( "thanks!" );
+                connection.Send( message );
             }
         }
         catch ( Exception )

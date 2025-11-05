@@ -27,6 +27,10 @@ public sealed class NetworkConnection : IDisposable
     /// </summary>
     private StreamWriter? _writer;
 
+    private string _name;
+
+    private bool _nameSet = false;
+
     /// <summary>
     ///   Initializes a new instance of the <see cref="NetworkConnection"/> class.
     ///   <para>
@@ -99,7 +103,16 @@ public sealed class NetworkConnection : IDisposable
     {
         try
         {
-            _writer.WriteLine(message);
+            if (!_nameSet)
+            {
+                _name = message;
+                _nameSet = true;
+            }
+            else
+            {
+                _writer.WriteLine(_name + ": " + message);
+            }
+                
         }
         catch (Exception)
         {

@@ -14,6 +14,7 @@ namespace Networking;
 /// </summary>
 public static class Server
 {
+    
     /// <summary>
     ///   Wait on a TcpListener for new connections. Alert the main program
     ///   via a callback (delegate) mechanism.
