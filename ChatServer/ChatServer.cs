@@ -33,10 +33,10 @@ public abstract class ChatServer
     ///
     private static void HandleConnect( NetworkConnection connection )
     {
+        string? name = null;
         // handle all messages until disconnect.
         try
         {
-            string? name = null;
             
             while ( true )
             {
@@ -72,7 +72,14 @@ public abstract class ChatServer
         }
         catch ( Exception )
         {
-            connection.Dispose();
+            lock (_connections)
+            {
+                if (name != null)
+                {
+                    _connections.Remove(name);
+                }
+                connection.Dispose();
+            }
         }
     }
 }

@@ -15,7 +15,7 @@ public sealed class NetworkConnection : IDisposable
     /// <summary>
     ///   The connection/socket abstraction
     /// </summary>
-    private readonly TcpClient _tcpClient;
+    private TcpClient _tcpClient;
 
     /// <summary>
     ///   Reading end of the connection
@@ -80,6 +80,7 @@ public sealed class NetworkConnection : IDisposable
         }
         catch (Exception)
         {
+            throw new InvalidOperationException("Failed to Connect");
         }
     }
 
@@ -95,14 +96,12 @@ public sealed class NetworkConnection : IDisposable
     /// <param name="message"> The string of characters to send. </param>
     public void Send( string message )
     {
-        try
-        {
-            _writer.WriteLine( message);
-        }
-        catch (Exception)
-        {
-            throw new InvalidOperationException();
-        }
+        message = message.Trim();
+        if (IsConnected && _writer != null)
+            _writer?.WriteLine(message);
+        else
+            throw new InvalidOperationException("Write Failed");
+        
         
     }
 
@@ -116,14 +115,9 @@ public sealed class NetworkConnection : IDisposable
     /// <returns> The contents of the message. </returns>
     public string ReadLine( )
     {
-        try
-        {
+        if (IsConnected)
             return _reader.ReadLine();
-        }
-        catch (Exception)
-        {
-            throw new InvalidOperationException();
-        }
+        throw new InvalidOperationException("Read Failed");
     }
 
     /// <summary>
@@ -132,19 +126,13 @@ public sealed class NetworkConnection : IDisposable
     /// </summary>
     public void Disconnect( )
     {
-        try
-        {
-            if (IsConnected)
-            {
-                _reader.Dispose();
-                _writer.Dispose();
-                _tcpClient.Dispose();
-            }
-        }
-        catch (Exception)
-        {
-        }
-
+        _tcpClient.Close();
+        _reader?.Dispose();
+        _writer?.Close();
+        
+        _reader = null;
+        _writer = null;
+        _tcpClient = new TcpClient();
     }
 
     /// <summary>
