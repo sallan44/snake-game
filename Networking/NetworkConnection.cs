@@ -15,7 +15,7 @@ public sealed class NetworkConnection : IDisposable
     /// <summary>
     ///   The connection/socket abstraction
     /// </summary>
-    private TcpClient _tcpClient;
+    private TcpClient _tcpClient = null;
 
     /// <summary>
     ///   Reading end of the connection
@@ -37,7 +37,6 @@ public sealed class NetworkConnection : IDisposable
     /// </param>
     public NetworkConnection( TcpClient tcpClient )
     {
-        Thread.Sleep(1000);
         _tcpClient = tcpClient;
         if ( IsConnected )
         {
@@ -54,14 +53,13 @@ public sealed class NetworkConnection : IDisposable
     ///   </para>
     /// </summary>
     public NetworkConnection( )
-        : this( new TcpClient( ) )
     {
     }
 
     /// <summary>
     /// Gets a value indicating whether the socket is connected.
     /// </summary>
-    public bool IsConnected => _tcpClient.Connected;
+    public bool IsConnected => _tcpClient?.Connected ?? false;
 
 
     /// <summary>
@@ -73,6 +71,7 @@ public sealed class NetworkConnection : IDisposable
     {
         try
         {
+            _tcpClient = new TcpClient();
             _tcpClient.Connect(host, port);
             // Only establish the reader/writer if the provided TcpClient is already connected.
             _reader = new StreamReader( _tcpClient.GetStream(), Encoding.UTF8 ); 
@@ -96,11 +95,20 @@ public sealed class NetworkConnection : IDisposable
     /// <param name="message"> The string of characters to send. </param>
     public void Send( string message )
     {
-        message = message.Trim();
-        if (IsConnected && _writer != null)
-            _writer?.WriteLine(message);
-        else
-            throw new InvalidOperationException("Write Failed");
+        try
+        {
+            message = message.Trim();
+            if (_writer == null || !IsConnected)
+            {
+                throw new InvalidOperationException("writeline Failed");
+            }
+
+            _writer.WriteLine(message);
+        }
+        catch (Exception)
+        {
+            throw new IOException("writeline Failed");
+        }
         
         
     }
@@ -115,9 +123,23 @@ public sealed class NetworkConnection : IDisposable
     /// <returns> The contents of the message. </returns>
     public string ReadLine( )
     {
-        if (IsConnected)
-            return _reader.ReadLine();
-        throw new InvalidOperationException("Read Failed");
+        // if (IsConnected)
+        //     return _reader.ReadLine();
+        // throw new InvalidOperationException("Read Failed");
+        try
+        {
+            if (_reader == null)
+            {
+                throw new InvalidOperationException("ReadLine Failed");
+            }
+
+            string? message = _reader.ReadLine() ?? throw new IOException("ReadLine Failed");
+            return message;
+        }
+        catch (Exception)
+        {
+            throw new IOException("ReadLine Failed");
+        }
     }
 
     /// <summary>
@@ -126,13 +148,10 @@ public sealed class NetworkConnection : IDisposable
     /// </summary>
     public void Disconnect( )
     {
-        _tcpClient.Close();
+        _tcpClient?.Close();
         _reader?.Dispose();
-        _writer?.Close();
+        _writer?.Dispose();
         
-        _reader = null;
-        _writer = null;
-        _tcpClient = new TcpClient();
     }
 
     /// <summary>

@@ -33,6 +33,7 @@ public abstract class ChatServer
     ///
     private static void HandleConnect( NetworkConnection connection )
     {
+        Dictionary<string, NetworkConnection> copy;
         string? name = null;
         // handle all messages until disconnect.
         try
@@ -40,46 +41,41 @@ public abstract class ChatServer
             
             while ( true )
             {
-                
+                string message = connection.ReadLine();
+                Console.WriteLine("reading" + message);
+
                 if (name == null)
                 {
-                    name = connection.ReadLine();
+                    name = message;
                     lock (_connections)
                     {
-                        _connections.Add(name, connection);
-                        foreach (KeyValuePair<string, NetworkConnection> pair in _connections)
-                        {
-                            pair.Value.Send(name + " connected!");
-                        }
+                        _connections[message] = connection;
                     }
-                    
-                    
+
+                    continue;
                 }
-                else
+                lock (_connections)
                 {
-                    var message = connection.ReadLine();
-                    lock (_connections)
+                    foreach (var n in _connections.Keys)
                     {
-                        foreach (KeyValuePair<string, NetworkConnection> pair in _connections)
-                        {
-                            pair.Value.Send(name+ ": " + message);
-                        }
+                        Console.WriteLine("sending " + message);
+                        _connections[n].Send(name +": " + message );
+                        
                     }
-                    
                 }
-                
             }
         }
         catch ( Exception )
         {
-            lock (_connections)
+            if (name != null)
             {
-                if (name != null)
+                lock (_connections)
                 {
                     _connections.Remove(name);
+                    // connection.Dispose();
                 }
-                connection.Dispose();
             }
+
         }
     }
 }
