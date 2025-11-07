@@ -15,7 +15,7 @@ public sealed class NetworkConnection : IDisposable
     /// <summary>
     ///   The connection/socket abstraction
     /// </summary>
-    private TcpClient _tcpClient = null;
+    private TcpClient _tcpClient;
 
     /// <summary>
     ///   Reading end of the connection
@@ -109,8 +109,6 @@ public sealed class NetworkConnection : IDisposable
         {
             throw new IOException("writeline Failed");
         }
-        
-        
     }
 
 
@@ -133,7 +131,7 @@ public sealed class NetworkConnection : IDisposable
                 throw new InvalidOperationException("ReadLine Failed");
             }
 
-            string? message = _reader.ReadLine() ?? throw new IOException("ReadLine Failed");
+            string message = _reader.ReadLine() ?? throw new IOException("ReadLine Failed");
             return message;
         }
         catch (Exception)
@@ -148,7 +146,7 @@ public sealed class NetworkConnection : IDisposable
     /// </summary>
     public void Disconnect( )
     {
-        _tcpClient?.Close();
+        _tcpClient.Close();
         _reader?.Dispose();
         _writer?.Dispose();
         

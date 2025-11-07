@@ -59,8 +59,7 @@ public abstract class ChatServer
                     foreach (var n in _connections.Keys)
                     {
                         Console.WriteLine("sending " + message);
-                        _connections[n].Send(name +": " + message );
-                        
+                        _connections[n].Send(name + ": " + message );
                     }
                 }
             }
@@ -72,7 +71,6 @@ public abstract class ChatServer
                 lock (_connections)
                 {
                     _connections.Remove(name);
-                    // connection.Dispose();
                 }
             }
 
