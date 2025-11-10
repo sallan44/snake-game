@@ -1,5 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace GUI.Client.Models;
 
@@ -9,24 +7,47 @@ namespace GUI.Client.Models;
 /// </summary>
 public class Snake
 {
-    private int _snake = 0;
-    private string _name = string.Empty;
-    private List<Point2D> _body =  new List<Point2D>();
-    private Point2D _dir =  new Point2D();
-    private int _score = 0;
-    private bool _died = false;
-    private bool _alive = false;
-    private bool _dc = false;
-    private bool _join = false;
+    /// <summary>
+    ///     An int representing the snake's unique ID
+    /// </summary>
+    public int snake {get; set;}
+    /// <summary>
+    ///     A string representing the player's name
+    /// </summary>
+    public string name {get; set;}
+    /// <summary>
+    ///     A List of Point2D objects representing the entire body of the snake
+    /// </summary>
+    public List<Point2D> body {get; set;}
+    /// <summary>
+    ///     A Point2D representing the snake's orientation
+    /// </summary>
+    public Point2D dir {get; set;}
+    /// <summary>
+    ///     An int representing the player's score (the number of powerups it has eaten)
+    /// </summary>
+    public int score {get; set;}
+    /// <summary>
+    ///     A bool indicating if the snake died on this frame
+    /// </summary>
+    public bool died {get; set;}
+    /// <summary>
+    ///     A bool indicating whether a snake is alive or dead
+    /// </summary>
+    public bool alive {get; set;}
+    /// <summary>
+    ///     A bool indicating if the player controlling that snake disconnected on that frame
+    /// </summary>
+    public bool dc {get; set;}
+    /// <summary>
+    ///     A bool indicating if the player joined on this frame
+    /// </summary>
+    public bool join {get; set;}
 
+    /// <summary>
+    ///     Default constructor used for JSON libraries
+    /// </summary>
     public Snake()
     {
-        
-    }
-    
-    public Snake(string json)
-    {
-        Snake snake = JsonSerializer.Deserialize<Snake>(json);
-        this._alive = snake._alive;
     }
 }
