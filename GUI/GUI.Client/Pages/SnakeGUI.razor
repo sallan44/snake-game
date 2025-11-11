@@ -5,10 +5,22 @@
 @using Blazor.Extensions.Canvas.Canvas2D
 @using System.Diagnostics
 @using System.Text.Json
+@using GUI.Client.Controllers
+@using GUI.Client.Models
+@using Networking
 @inject IJSRuntime JsRuntime;
 
 <PageTitle> Snake </PageTitle>
 
+<div id="ConnectionInputs">
+    <div class="input-row">
+        <label for="url"> Server Address: </label>
+        <input id="url" disabled="@_network.IsConnected" type="text" @bind="_serverNameOrAddress" />
+        <label for="url"> Port: </label>
+        <input id="port" disabled="@_network.IsConnected" type="number" @bind="_serverPort" class="port" />
+        <button class="btn btn-primary" @onclick="ConnectToServer">Connect</button>
+    </div>
+</div>
 <div id="snakeCanvas" style="position: fixed; width: 100%; height: 100%">
     <BECanvas Width="1000" Height="1000" @ref="_canvasReference"></BECanvas>
 </div>
@@ -19,7 +31,27 @@
     private Canvas2DContext _context = null!;
     private IJSObjectReference _jsModule = null!;
 
+    /// <summary>
+    /// Default server name
+    /// </summary>
+    private string _serverNameOrAddress = "localhost";
+    
+    /// <summary>
+    /// Default server port
+    /// </summary>
+    private int _serverPort = 11000;
 
+    /// <summary>
+    /// The NetworkConnection object representing a connection with the server
+    /// </summary>
+    private NetworkConnection _network = null!;
+
+    private NetworkController _networkController;
+
+    /// <summary>
+    /// The main world model holding all information.
+    /// </summary>
+    private World world;
 
     protected override async Task OnAfterRenderAsync( bool firstRender )
     {
@@ -49,6 +81,47 @@
 
         // TODO: Remove this, which is just here to show you what the 'key' string is for whatever key you pressed
         Debug.WriteLine("key pressed: " + key);
+    }
+    
+    /// <summary>
+    /// Handler for the connect button
+    /// Attempt to connect to the server, then start an asynchronous loop
+    /// to receive and display messages.
+    /// </summary>
+    private void ConnectToServer()
+    {
+        try
+        {
+            _network.Connect( _serverNameOrAddress, _serverPort );
+
+            // Communicating with the server needs to be asynchronous so that the UI thread 
+            // can continue drawing.
+            new Thread( () =>
+            {
+                while ( _network.IsConnected )
+                {
+                    try
+                    {
+                        var message = _network.ReadLine();
+
+                        _networkController.UpdateWorld(message, ref world);
+
+                        // Since we are changing the UI from another thread, we need to 
+                        // use the dispatcher for StateHasChanged
+                        InvokeAsync( StateHasChanged );
+                    }
+                    catch
+                    {
+                        // add anything needed here to handle a disconnection from the server
+                    }
+                }
+            } ).Start();
+        }
+        catch
+        {
+            // add anything needed here to handle a failure to connect
+        }
+
     }
 
 }

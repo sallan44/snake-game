@@ -1,4 +1,6 @@
 
+using System.Text.Json;
+
 namespace GUI.Client.Models;
 
 /// <summary>

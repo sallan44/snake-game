@@ -19,6 +19,9 @@ public class Wall
     /// </summary>
     public Point2D p2 {get; set;}
 
+    /// <summary>
+    ///     Default constructor used for JSON libraries
+    /// </summary>
     public Wall()
     {
         

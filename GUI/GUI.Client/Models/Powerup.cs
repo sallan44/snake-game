@@ -20,6 +20,9 @@ public class Powerup
     /// </summary>
     public bool died  { get; set; }
 
+    /// <summary>
+    ///     Default constructor used for JSON libraries
+    /// </summary>
     public Powerup()
     {
         
