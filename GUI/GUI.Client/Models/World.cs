@@ -31,7 +31,7 @@ public class World
     /// <summary>
     ///     Adds given wall to dictionary holding all walls for model to keep track of
     /// </summary>
-    /// <param name="snake">The given wall to add</param>
+    /// <param name="wall">The given wall to add</param>
     public void addWall(Wall wall)
     {
         walls[wall.wall] = wall;
@@ -40,7 +40,7 @@ public class World
     /// <summary>
     ///     Adds given powerup to dictionary holding all powerups for model to keep track of
     /// </summary>
-    /// <param name="snake">The given powerup to add</param>
+    /// <param name="powerup">The given powerup to add</param>
     public void addPowerup(Powerup powerup)
     {
         powerups[powerup.power] =  powerup;
@@ -58,7 +58,7 @@ public class World
     /// <summary>
     ///     Removes given wall to dictionary holding all walls for model to keep track of
     /// </summary>
-    /// <param name="snake">The given wall to remove</param>
+    /// <param name="wall">The given wall to remove</param>
     public void removeWall(Wall wall)
     {
         walls.Remove(wall.wall);
@@ -67,7 +67,7 @@ public class World
     /// <summary>
     ///     Removes given powerup to dictionary holding all powerups for model to keep track of
     /// </summary>
-    /// <param name="snake">The given powerup to remove</param>
+    /// <param name="powerup">The given powerup to remove</param>
     public void removePowerup(Powerup powerup)
     {
         powerups.Remove(powerup.power);
