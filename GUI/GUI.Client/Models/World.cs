@@ -9,21 +9,26 @@ public class World
     /// <summary>
     ///     Holds all snake objects within the game
     /// </summary>
-    Dictionary<int, Snake> snakes;
+    private Dictionary<int, Snake> snakes;
     /// <summary>
     ///     Holds all wall objects within the game
     /// </summary>
-    Dictionary<int, Wall> walls;
+    private Dictionary<int, Wall> walls;
     /// <summary>
     ///     Holds all powerup objects within the game
     /// </summary>
-    Dictionary<int, Powerup> powerups;
+    private Dictionary<int, Powerup> powerups;
+
+    /// <summary>
+    ///     Stored size of the frame (length and width) for snake GUI.
+    /// </summary>
+    private int worldSize;
 
     /// <summary>
     ///     Adds given snake to dictionary holding all snakes for model to keep track of
     /// </summary>
     /// <param name="snake">The given snake to add</param>
-    public void addSnake(Snake snake)
+    public void ReplaceSnake(Snake snake)
     {
         snakes[snake.snake] = snake;
     }
@@ -32,7 +37,7 @@ public class World
     ///     Adds given wall to dictionary holding all walls for model to keep track of
     /// </summary>
     /// <param name="wall">The given wall to add</param>
-    public void addWall(Wall wall)
+    public void ReplaceWall(Wall wall)
     {
         walls[wall.wall] = wall;
     }
@@ -41,7 +46,7 @@ public class World
     ///     Adds given powerup to dictionary holding all powerups for model to keep track of
     /// </summary>
     /// <param name="powerup">The given powerup to add</param>
-    public void addPowerup(Powerup powerup)
+    public void ReplacePowerup(Powerup powerup)
     {
         powerups[powerup.power] =  powerup;
     }

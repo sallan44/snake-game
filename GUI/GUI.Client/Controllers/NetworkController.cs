@@ -32,17 +32,17 @@ public class NetworkController
             if (model == "snake")
             {
                 Snake? snake = JsonSerializer.Deserialize<Snake>(message);
-                // world.ReplaceSnake(snake);
+                world.ReplaceSnake(snake);
             }
             else if (model == "wall")
             {
                 Wall? wall = JsonSerializer.Deserialize<Wall>(message);
-                // world.ReplaceWall(wall);
+                world.ReplaceWall(wall);
             }
             else if (model == "power")
             {
                 Powerup? powerup = JsonSerializer.Deserialize<Powerup>(message);
-                // World.ReplacePowerup(powerup);
+                world.ReplacePowerup(powerup);
             }
         }
         catch (Exception)
