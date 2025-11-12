@@ -20,9 +20,14 @@ public class World
     private Dictionary<int, Powerup> powerups;
 
     /// <summary>
-    ///     Stored size of the frame (length and width) for snake GUI.
+    ///     Stored width of the frame
     /// </summary>
-    private int worldSize;
+    public int Width { get; set; }
+   
+    /// <summary>
+    ///     Stored height of the frame
+    /// </summary>
+    public int Height { get; set; }
 
     /// <summary>
     ///     Adds given snake to dictionary holding all snakes for model to keep track of
@@ -76,5 +81,15 @@ public class World
     public void removePowerup(Powerup powerup)
     {
         powerups.Remove(powerup.power);
+    }
+
+    /// <summary>
+    ///     Retreives snake from snake dictionary using specific id
+    /// </summary>
+    /// <param name="snakeId">The id for the particular snake</param>
+    /// <returns>snake from snake dictionary using specific id</returns>
+    public Snake getSnake(int  snakeId)
+    {
+        return snakes[snakeId];
     }
 }

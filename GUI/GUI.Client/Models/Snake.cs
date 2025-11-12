@@ -52,4 +52,9 @@ public class Snake
     public Snake()
     {
     }
+
+    public Point2D GetHead()
+    {
+        return body[body.Count-1];
+    }
 }

@@ -53,20 +53,45 @@
     /// </summary>
     private World world;
 
+    private Snake user;
+
+    private int _userId;
+
     protected override async Task OnAfterRenderAsync( bool firstRender )
     {
         if ( firstRender )
         {
             _jsModule = await JsRuntime.InvokeAsync<IJSObjectReference>( "import", "./Pages/SnakeGUI.razor.js" );
             _context = await _canvasReference.CreateCanvas2DAsync();
-            await JsRuntime.InvokeAsync<object>( "initRenderJS", DotNetObjectReference.Create( this ) );           
+            await JsRuntime.InvokeAsync<object>( "initRenderJS", DotNetObjectReference.Create( this ) );
 
-            // TODO: Start the game loop
+            // game loop
+            while (true)
+            {
+                //Wor;d
+            }
 
+            await _context.BeginBatchAsync();
+            
+            // clip the view so that objects drawn outside the canvas will not be shown
+            await _context.BeginPathAsync();
+            await _context.RectAsync( 0, 0, 1000, 1000 );
+            await _context.ClipAsync();
+
+            // Because we are modifying the transformation matrix, we need to save it so we can restore it at the end
+            await _context.SaveAsync();
+
+            // Center on origin, move to center of view port
+            await _context.TranslateAsync( 1000 / 2, 1000 / 2 );
+            await _context.TranslateAsync( -user.GetHead().X, -user.GetHead().Y );
+
+            // Draw the background:
+            //await _context.DrawImageAsync( backgroundImage, -world.Width / 2, -world.Height / 2, world.Width, world.Height );
+            
             // in the meantime, draw something to initialize the canvas
             // you may want to remove this after you are drawing something
-            await _context.SetFillStyleAsync( "lightblue" );
-            await _context.FillRectAsync( 0, 0, 1000, 1000 );
+            //await _context.DrawImageAsync( "/wwwroot/images/Background.png", 1000,1000);
+            //await _context.FillRectAsync( 0, 0, 1000, 1000 );
         }
     }
 
@@ -93,19 +118,29 @@
         try
         {
             _network.Connect( _serverNameOrAddress, _serverPort );
+            
 
             // Communicating with the server needs to be asynchronous so that the UI thread 
             // can continue drawing.
             new Thread( () =>
             {
+                string snakeID = _network.ReadLine();
+                _userId = int.Parse(snakeID);
+                string worldSize = _network.ReadLine();
+                int worldSizeAsInt = int.Parse(worldSize);
+                world.Width = worldSizeAsInt;
+                world.Height = worldSizeAsInt;
+                
                 while ( _network.IsConnected )
                 {
+                    
                     try
                     {
-                        var message = _network.ReadLine();
-
+                        string message = _network.ReadLine();
                         _networkController.UpdateWorld(message, ref world);
 
+                        user = world.getSnake(_userId);
+                        
                         // Since we are changing the UI from another thread, we need to 
                         // use the dispatcher for StateHasChanged
                         InvokeAsync( StateHasChanged );

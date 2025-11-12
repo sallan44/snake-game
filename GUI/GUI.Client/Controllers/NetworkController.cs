@@ -10,6 +10,7 @@ namespace GUI.Client.Controllers;
 /// </summary>
 public class NetworkController
 {
+    
     // Connect to server and print what comes in.
     // Parse setup info (ID, world size, walls).
     // Deserialize JSON for snakes and powerups.

@@ -36,11 +36,16 @@
     <div class="input-row">
         <div class="input-col">
             <div id="Messages" class="container @grayedOut">
-                @foreach ( var line in _allMessages )
-                {
-                    <span class="themClass">
-                        @line
-                    </span>
+                @{
+                    lock ( _allMessages )
+                    {
+                        foreach ( var line in _allMessages )
+                        {
+                            <span class="themClass">
+                                @line
+                            </span>
+                        }
+                    }
                 }
 
             </div>
@@ -106,14 +111,20 @@
             // can continue drawing.
             new Thread( () =>
             {
+                
                 while ( _network.IsConnected )
                 {
                     try
                     {
                         var message = _network.ReadLine();
+                        Console.WriteLine(message);
+                       
 
                         message = $"{DateTime.Now:HH:mm tt} - {message}";
-                        _allMessages.Insert( 0, message );
+                        lock (_allMessages)
+                        {
+                            _allMessages.Insert(0, message);
+                        }
 
                         // Since we are changing the UI from another thread, we need to 
                         // use the dispatcher for StateHasChanged
