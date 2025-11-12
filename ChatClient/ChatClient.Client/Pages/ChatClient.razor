@@ -117,8 +117,6 @@
                     try
                     {
                         var message = _network.ReadLine();
-                        Console.WriteLine(message);
-                       
 
                         message = $"{DateTime.Now:HH:mm tt} - {message}";
                         lock (_allMessages)

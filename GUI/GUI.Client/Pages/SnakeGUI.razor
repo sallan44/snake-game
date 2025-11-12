@@ -43,7 +43,7 @@
     /// <summary>
     ///     The NetworkConnection object representing a connection with the server
     /// </summary>
-    private NetworkConnection _network = null!;
+    private NetworkConnection _network = new NetworkConnection();
 
     /// <summary>
     ///     The network controller object that connects the model and view
@@ -74,32 +74,32 @@
             await JsRuntime.InvokeAsync<object>( "initRenderJS", DotNetObjectReference.Create( this ) );
 
             // game loop
-            while (true)
-            {
-                
-            }
-
-            await _context.BeginBatchAsync();
-            
-            // clip the view so that objects drawn outside the canvas will not be shown
-            await _context.BeginPathAsync();
-            await _context.RectAsync( 0, 0, 1000, 1000 );
-            await _context.ClipAsync();
-            
-            // Because we are modifying the transformation matrix, we need to save it so we can restore it at the end
-            await _context.SaveAsync();
-            
-            // Center on origin, move to center of view port
-            await _context.TranslateAsync( 500, 500 );
-            await _context.TranslateAsync( -user.GetHead().X, -user.GetHead().Y );
+            // while (true)
+            // {
+            //     
+            // }
+            //
+            // await _context.BeginBatchAsync();
+            //
+            // // clip the view so that objects drawn outside the canvas will not be shown
+            // await _context.BeginPathAsync();
+            // await _context.RectAsync( 0, 0, 1000, 1000 );
+            // await _context.ClipAsync();
+            //
+            // // Because we are modifying the transformation matrix, we need to save it so we can restore it at the end
+            // await _context.SaveAsync();
+            //
+            // // Center on origin, move to center of view port
+            // await _context.TranslateAsync( 500, 500 );
+            // await _context.TranslateAsync( -user.GetHead().X, -user.GetHead().Y );
 
             // Draw the background:
             //await _context.DrawImageAsync( backgroundImage, -world.Width / 2, -world.Height / 2, world.Width, world.Height );
             
             // in the meantime, draw something to initialize the canvas
             // you may want to remove this after you are drawing something
-            // await _context.DrawImageAsync( "/wwwroot/images/Background.png", 1000,1000);
-            // await _context.FillRectAsync( 0, 0, 1000, 1000 );
+            await _context.SetFillStyleAsync("lightblue");
+            await _context.FillRectAsync( 0, 0, 1000, 1000 );
         }
     }
 
@@ -125,8 +125,8 @@
     {
         try
         {
+            _networkController = new NetworkController();
             _network.Connect( _serverNameOrAddress, _serverPort );
-            
 
             // Communicating with the server needs to be asynchronous so that the UI thread 
             // can continue drawing.
