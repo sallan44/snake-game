@@ -4,7 +4,6 @@
 @using Blazor.Extensions.Canvas
 @using Blazor.Extensions.Canvas.Canvas2D
 @using System.Diagnostics
-@using System.Text.Json
 @using GUI.Client.Controllers
 @using GUI.Client.Models
 @using Networking
@@ -32,29 +31,38 @@
     private IJSObjectReference _jsModule = null!;
 
     /// <summary>
-    /// Default server name
+    ///     Default server name
     /// </summary>
     private string _serverNameOrAddress = "localhost";
     
     /// <summary>
-    /// Default server port
+    ///     Default server port
     /// </summary>
     private int _serverPort = 11000;
 
     /// <summary>
-    /// The NetworkConnection object representing a connection with the server
+    ///     The NetworkConnection object representing a connection with the server
     /// </summary>
     private NetworkConnection _network = null!;
 
+    /// <summary>
+    ///     The network controller object that connects the model and view
+    /// </summary>
     private NetworkController _networkController;
 
     /// <summary>
-    /// The main world model holding all information.
+    ///     The main world model holding all information.
     /// </summary>
     private World world;
 
+    /// <summary>
+    ///     The snake model that the user is controlling
+    /// </summary>
     private Snake user;
 
+    /// <summary>
+    ///     The id number of the snake the user is connected to
+    /// </summary>
     private int _userId;
 
     protected override async Task OnAfterRenderAsync( bool firstRender )
@@ -68,7 +76,7 @@
             // game loop
             while (true)
             {
-                //Wor;d
+                
             }
 
             await _context.BeginBatchAsync();
@@ -77,12 +85,12 @@
             await _context.BeginPathAsync();
             await _context.RectAsync( 0, 0, 1000, 1000 );
             await _context.ClipAsync();
-
+            
             // Because we are modifying the transformation matrix, we need to save it so we can restore it at the end
             await _context.SaveAsync();
-
+            
             // Center on origin, move to center of view port
-            await _context.TranslateAsync( 1000 / 2, 1000 / 2 );
+            await _context.TranslateAsync( 500, 500 );
             await _context.TranslateAsync( -user.GetHead().X, -user.GetHead().Y );
 
             // Draw the background:
@@ -90,8 +98,8 @@
             
             // in the meantime, draw something to initialize the canvas
             // you may want to remove this after you are drawing something
-            //await _context.DrawImageAsync( "/wwwroot/images/Background.png", 1000,1000);
-            //await _context.FillRectAsync( 0, 0, 1000, 1000 );
+            // await _context.DrawImageAsync( "/wwwroot/images/Background.png", 1000,1000);
+            // await _context.FillRectAsync( 0, 0, 1000, 1000 );
         }
     }
 
