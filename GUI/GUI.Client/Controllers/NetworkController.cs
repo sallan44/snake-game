@@ -10,6 +10,8 @@ namespace GUI.Client.Controllers;
 /// </summary>
 public class NetworkController
 {
+
+    public bool IsConnected { get; private set; }
     
     // Connect to server and print what comes in.
     // Parse setup info (ID, world size, walls).
@@ -23,7 +25,7 @@ public class NetworkController
     /// </summary>
     /// <param name="message"></param>
     /// <param name="world"></param>
-    public void UpdateWorld(string message, World world)
+    public void UpdateWorld(string message)
     {
         try
         {
@@ -34,15 +36,15 @@ public class NetworkController
             {
                 case "snake":
                     Snake? snake = JsonSerializer.Deserialize<Snake>(message);
-                    world.ReplaceSnake(snake);
+                    World.ReplaceSnake(snake);
                     break;
                 case "wall":
                     Wall? wall = JsonSerializer.Deserialize<Wall>(message);
-                    world.ReplaceWall(wall);
+                    World.ReplaceWall(wall);
                     break;
                 case "power":
                     Powerup? powerup = JsonSerializer.Deserialize<Powerup>(message);
-                    world.ReplacePowerup(powerup);
+                    World.ReplacePowerup(powerup);
                     break;
             }
         }
@@ -52,5 +54,37 @@ public class NetworkController
         }
 
     }
-    
+
+    public void HandleNetwork(string name, string host, int port, World world)
+    {
+        NetworkConnection network = new NetworkConnection();
+            
+        network.Connect( host, port);
+        
+        IsConnected = true;
+        
+        string snakeID = network.ReadLine();
+        World.UserId = int.Parse(snakeID);
+        string worldSize = network.ReadLine();
+        int worldSizeAsInt = int.Parse(worldSize);
+        World.Width = worldSizeAsInt;
+        World.Height = worldSizeAsInt;
+                
+        while ( network.IsConnected )
+        {
+                    
+            try
+            {
+                string message = network.ReadLine();
+                UpdateWorld(message);
+                        
+                // Since we are changing the UI from another thread, we need to 
+                // use the dispatcher for StateHasChanged
+            }
+            catch
+            {
+                // add anything needed here to handle a disconnection from the server
+            }
+        }
+    }
 }

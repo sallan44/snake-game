@@ -4,36 +4,45 @@ namespace GUI.Client.Models;
 /// Public class that keeps track of entire World model in a snake game.
 /// Designed and written by Sam Allan and Winston Rogers.
 /// </summary>
-public class World
+public static class World
 {
     /// <summary>
     ///     Holds all snake objects within the game
     /// </summary>
-    private readonly Dictionary<int, Snake> snakes = new();
+    private static readonly Dictionary<int, Snake> snakes = new();
     /// <summary>
     ///     Holds all wall objects within the game
     /// </summary>
-    private readonly Dictionary<int, Wall> walls = new();
+    private static readonly Dictionary<int, Wall> walls = new();
     /// <summary>
     ///     Holds all powerup objects within the game
     /// </summary>
-    private readonly Dictionary<int, Powerup> powerups = new();
+    private static readonly Dictionary<int, Powerup> powerups = new();
+
+    /// <summary>
+    ///     The id number of the snake the user is connected to
+    /// </summary>
+    public static int UserId
+    {
+        get;
+        set;
+    }
 
     /// <summary>
     ///     Stored width of the frame
     /// </summary>
-    public int Width { get; set; }
-   
+    public static int Width { get; set; } = 1000;
+
     /// <summary>
     ///     Stored height of the frame
     /// </summary>
-    public int Height { get; set; }
+    public static int Height { get; set; } = 1000;
 
     /// <summary>
     ///     Retrieves the snake dictionary
     /// </summary>
     /// <returns>Dictionary holding the snakes</returns>
-    public Dictionary<int, Snake> getSnakes()
+    public static Dictionary<int, Snake> GetSnakes()
     {
         return snakes;
     }
@@ -42,7 +51,7 @@ public class World
     ///     Retrieves the wall dictionary
     /// </summary>
     /// <returns>Dictionary holding the walls</returns>
-    public Dictionary<int, Wall> getWalls()
+    public static Dictionary<int, Wall> GetWalls()
     {
         return walls;
     }
@@ -51,7 +60,7 @@ public class World
     ///     Retrieves the powerup dictionary
     /// </summary>
     /// <returns>Dictionary holding the powerups</returns>
-    public Dictionary<int, Powerup> getPowerups()
+    public static Dictionary<int, Powerup> GetPowerups()
     {
         return powerups;
     }
@@ -60,7 +69,7 @@ public class World
     ///     Adds given snake to dictionary holding all snakes for model to keep track of
     /// </summary>
     /// <param name="snake">The given snake to add</param>
-    public void ReplaceSnake(Snake snake)
+    public static void ReplaceSnake(Snake snake)
     {
         snakes[snake.snake] = snake;
     }
@@ -69,7 +78,7 @@ public class World
     ///     Adds given wall to dictionary holding all walls for model to keep track of
     /// </summary>
     /// <param name="wall">The given wall to add</param>
-    public void ReplaceWall(Wall wall)
+    public static void ReplaceWall(Wall wall)
     {
         walls[wall.wall] = wall;
     }
@@ -78,7 +87,7 @@ public class World
     ///     Adds given powerup to dictionary holding all powerups for model to keep track of
     /// </summary>
     /// <param name="powerup">The given powerup to add</param>
-    public void ReplacePowerup(Powerup powerup)
+    public static void ReplacePowerup(Powerup powerup)
     {
         powerups[powerup.power] =  powerup;
     }
@@ -87,7 +96,7 @@ public class World
     ///     Removes given snake to dictionary holding all snakes for model to keep track of
     /// </summary>
     /// <param name="snake">The given snake to remove</param>
-    public void removeSnake(Snake snake)
+    public static void RemoveSnake(Snake snake)
     {
         snakes.Remove(snake.snake);
     }
@@ -96,7 +105,7 @@ public class World
     ///     Removes given wall to dictionary holding all walls for model to keep track of
     /// </summary>
     /// <param name="wall">The given wall to remove</param>
-    public void removeWall(Wall wall)
+    public static void RemoveWall(Wall wall)
     {
         walls.Remove(wall.wall);
     }
@@ -105,18 +114,19 @@ public class World
     ///     Removes given powerup to dictionary holding all powerups for model to keep track of
     /// </summary>
     /// <param name="powerup">The given powerup to remove</param>
-    public void removePowerup(Powerup powerup)
+    public static void RemovePowerup(Powerup powerup)
     {
         powerups.Remove(powerup.power);
     }
+    
 
     /// <summary>
     ///     Retreives snake from snake dictionary using specific id
     /// </summary>
     /// <param name="snakeId">The id for the particular snake</param>
     /// <returns>snake from snake dictionary using specific id</returns>
-    public Snake getSnake(int  snakeId)
+    public static Snake GetUserSnake()
     {
-        return snakes[snakeId];
+        return snakes[UserId];
     }
 }
