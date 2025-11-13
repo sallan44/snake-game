@@ -9,15 +9,15 @@ public class World
     /// <summary>
     ///     Holds all snake objects within the game
     /// </summary>
-    private Dictionary<int, Snake> snakes;
+    private readonly Dictionary<int, Snake> snakes = new();
     /// <summary>
     ///     Holds all wall objects within the game
     /// </summary>
-    private Dictionary<int, Wall> walls;
+    private readonly Dictionary<int, Wall> walls = new();
     /// <summary>
     ///     Holds all powerup objects within the game
     /// </summary>
-    private Dictionary<int, Powerup> powerups;
+    private readonly Dictionary<int, Powerup> powerups = new();
 
     /// <summary>
     ///     Stored width of the frame
@@ -28,6 +28,33 @@ public class World
     ///     Stored height of the frame
     /// </summary>
     public int Height { get; set; }
+
+    /// <summary>
+    ///     Retrieves the snake dictionary
+    /// </summary>
+    /// <returns>Dictionary holding the snakes</returns>
+    public Dictionary<int, Snake> getSnakes()
+    {
+        return snakes;
+    }
+    
+    /// <summary>
+    ///     Retrieves the wall dictionary
+    /// </summary>
+    /// <returns>Dictionary holding the walls</returns>
+    public Dictionary<int, Wall> getWalls()
+    {
+        return walls;
+    }
+    
+    /// <summary>
+    ///     Retrieves the powerup dictionary
+    /// </summary>
+    /// <returns>Dictionary holding the powerups</returns>
+    public Dictionary<int, Powerup> getPowerups()
+    {
+        return powerups;
+    }
 
     /// <summary>
     ///     Adds given snake to dictionary holding all snakes for model to keep track of

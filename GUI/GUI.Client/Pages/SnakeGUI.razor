@@ -1,12 +1,12 @@
 ﻿@page "/snake"
 @rendermode InteractiveServer
+@using System.ComponentModel
 @using Blazor.Extensions
 @using Blazor.Extensions.Canvas
 @using Blazor.Extensions.Canvas.Canvas2D
 @using System.Diagnostics
 @using GUI.Client.Controllers
 @using GUI.Client.Models
-@using Networking
 @inject IJSRuntime JsRuntime;
 
 <PageTitle> Snake </PageTitle>
@@ -17,18 +17,28 @@
         <input id="url" disabled="@_network.IsConnected" type="text" @bind="_serverNameOrAddress" />
         <label for="url"> Port: </label>
         <input id="port" disabled="@_network.IsConnected" type="number" @bind="_serverPort" class="port" />
-        <button class="btn btn-primary" @onclick="ConnectToServer">Connect</button>
+        @if ( _network.IsConnected )
+        {
+            <button class="btn btn-primary" @onclick="_network.Disconnect">Disconnect</button>
+        }
+        else
+        {
+            <button class="btn btn-primary" @onclick="ConnectToServer">Connect</button>
+        }
     </div>
 </div>
 <div id="snakeCanvas" style="position: fixed; width: 100%; height: 100%">
     <BECanvas Width="1000" Height="1000" @ref="_canvasReference"></BECanvas>
 </div>
 
+<img @ref="_backgroundImage" src="images/Background.png" style="display: none" alt=""/>
+
 @code
 {
     private BECanvasComponent _canvasReference = null!;
     private Canvas2DContext _context = null!;
     private IJSObjectReference _jsModule = null!;
+    private ElementReference _backgroundImage;
 
     /// <summary>
     ///     Default server name
@@ -43,7 +53,7 @@
     /// <summary>
     ///     The NetworkConnection object representing a connection with the server
     /// </summary>
-    private NetworkConnection _network = new NetworkConnection();
+    private NetworkConnection _network = new();
 
     /// <summary>
     ///     The network controller object that connects the model and view
@@ -72,34 +82,29 @@
             _jsModule = await JsRuntime.InvokeAsync<IJSObjectReference>( "import", "./Pages/SnakeGUI.razor.js" );
             _context = await _canvasReference.CreateCanvas2DAsync();
             await JsRuntime.InvokeAsync<object>( "initRenderJS", DotNetObjectReference.Create( this ) );
+            
+            
+             await _context.BeginBatchAsync();
+            
+             // clip the view so that objects drawn outside the canvas will not be shown
+             await _context.BeginPathAsync();
+             await _context.RectAsync( 0, 0, 1000, 1000 );
+             await _context.ClipAsync();
+            
+             // Because we are modifying the transformation matrix, we need to save it so we can restore it at the end
+             await _context.SaveAsync();
+            
+             // Center on origin, move to center of view port
+             await _context.TranslateAsync( 500, 500 );
+             await _context.TranslateAsync( -user.GetHead().X, -user.GetHead().Y );
 
-            // game loop
-            // while (true)
-            // {
-            //     
-            // }
-            //
-            // await _context.BeginBatchAsync();
-            //
-            // // clip the view so that objects drawn outside the canvas will not be shown
-            // await _context.BeginPathAsync();
-            // await _context.RectAsync( 0, 0, 1000, 1000 );
-            // await _context.ClipAsync();
-            //
-            // // Because we are modifying the transformation matrix, we need to save it so we can restore it at the end
-            // await _context.SaveAsync();
-            //
-            // // Center on origin, move to center of view port
-            // await _context.TranslateAsync( 500, 500 );
-            // await _context.TranslateAsync( -user.GetHead().X, -user.GetHead().Y );
-
-            // Draw the background:
-            //await _context.DrawImageAsync( backgroundImage, -world.Width / 2, -world.Height / 2, world.Width, world.Height );
+             // Draw the background:
+             await _context.DrawImageAsync( _backgroundImage, -world.Width / 2, -world.Height / 2, world.Width, world.Height );
             
             // in the meantime, draw something to initialize the canvas
             // you may want to remove this after you are drawing something
-            await _context.SetFillStyleAsync("lightblue");
-            await _context.FillRectAsync( 0, 0, 1000, 1000 );
+            // await _context.SetFillStyleAsync("lightblue");
+            // await _context.FillRectAsync( 0, 0, 1000, 1000 );
         }
     }
 
@@ -125,6 +130,7 @@
     {
         try
         {
+            world = new World();
             _networkController = new NetworkController();
             _network.Connect( _serverNameOrAddress, _serverPort );
 
@@ -145,7 +151,7 @@
                     try
                     {
                         string message = _network.ReadLine();
-                        _networkController.UpdateWorld(message, ref world);
+                        _networkController.UpdateWorld(message, world);
 
                         user = world.getSnake(_userId);
                         

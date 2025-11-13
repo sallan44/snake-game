@@ -23,27 +23,27 @@ public class NetworkController
     /// </summary>
     /// <param name="message"></param>
     /// <param name="world"></param>
-    public void UpdateWorld(string message, ref World world)
+    public void UpdateWorld(string message, World world)
     {
         try
         {
             JsonDocument doc = JsonDocument.Parse(message);
             JsonElement root = doc.RootElement;
             string model = root.EnumerateObject().First().Name;
-            if (model == "snake")
+            switch (model)
             {
-                Snake? snake = JsonSerializer.Deserialize<Snake>(message);
-                world.ReplaceSnake(snake);
-            }
-            else if (model == "wall")
-            {
-                Wall? wall = JsonSerializer.Deserialize<Wall>(message);
-                world.ReplaceWall(wall);
-            }
-            else if (model == "power")
-            {
-                Powerup? powerup = JsonSerializer.Deserialize<Powerup>(message);
-                world.ReplacePowerup(powerup);
+                case "snake":
+                    Snake? snake = JsonSerializer.Deserialize<Snake>(message);
+                    world.ReplaceSnake(snake);
+                    break;
+                case "wall":
+                    Wall? wall = JsonSerializer.Deserialize<Wall>(message);
+                    world.ReplaceWall(wall);
+                    break;
+                case "power":
+                    Powerup? powerup = JsonSerializer.Deserialize<Powerup>(message);
+                    world.ReplacePowerup(powerup);
+                    break;
             }
         }
         catch (Exception)

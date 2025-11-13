@@ -4,7 +4,8 @@
 
 using System.Net.Sockets;
 using System.Text;
-namespace Networking;
+
+namespace GUI.Client.Controllers;
 
 /// <summary>
 ///   Wraps the StreamReader/Writer/TcpClient together so we
