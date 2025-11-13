@@ -54,8 +54,16 @@
     /// <summary>
     ///     The network controller object that connects the model and view
     /// </summary>
-    private NetworkController _networkController;
+    private NetworkController _networkController = new();
 
+    /// <summary>
+    ///     The main world model the game will reference
+    /// </summary>
+    private World _world = new();
+
+    /// <summary>
+    ///     The name of the user's snake that is inputted
+    /// </summary>
     private string _name = "";
 
     protected override async Task OnAfterRenderAsync( bool firstRender )
@@ -97,7 +105,7 @@
     {
         try
         {
-            _networkController = new NetworkController();
+            // _networkController = new NetworkController();
             
 
             // Communicating with the server needs to be asynchronous so that the UI thread 
@@ -123,7 +131,7 @@
         }
     }
 
-    private async void Draw()
+    private async Task Draw()
     {
         await _context.BeginBatchAsync();
             
@@ -137,9 +145,9 @@
             
         // Center on origin, move to center of view port
         
-        if (World.GetSnakes().ContainsKey(World.UserId))
+        if (_world.GetSnakes().ContainsKey(_world.UserId))
         {
-            await _context.TranslateAsync( -World.GetUserSnake().GetHead().X, -World.GetUserSnake().GetHead().Y );
+            await _context.TranslateAsync( -_world.GetUserSnake().GetHead().X, -_world.GetUserSnake().GetHead().Y );
         }
         else
         {
@@ -147,7 +155,7 @@
         }
         
         // Draw the background:
-        await _context.DrawImageAsync( _backgroundImage, -World.Width / 2, -World.Height / 2, World.Width, World.Height );
+        await _context.DrawImageAsync( _backgroundImage, -_world.Width / 2, -_world.Height / 2, _world.Width, _world.Height );
         //lock (World)
         //{
             // copy world

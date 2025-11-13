@@ -10,9 +10,6 @@ namespace GUI.Client.Controllers;
 /// </summary>
 public class NetworkController
 {
-
-    public bool IsConnected { get; private set; }
-    
     // Connect to server and print what comes in.
     // Parse setup info (ID, world size, walls).
     // Deserialize JSON for snakes and powerups.
@@ -21,11 +18,16 @@ public class NetworkController
     // Then, add keyboard controls to send movement commands.
 
     /// <summary>
+    ///     Whether the network connection is connected or not
+    /// </summary>
+    public bool IsConnected { get; private set; }
+
+    /// <summary>
     ///     
     /// </summary>
     /// <param name="message"></param>
     /// <param name="world"></param>
-    public void UpdateWorld(string message)
+    public void UpdateWorld(string message, World world)
     {
         try
         {
@@ -36,15 +38,15 @@ public class NetworkController
             {
                 case "snake":
                     Snake? snake = JsonSerializer.Deserialize<Snake>(message);
-                    World.ReplaceSnake(snake);
+                    world.ReplaceSnake(snake);
                     break;
                 case "wall":
                     Wall? wall = JsonSerializer.Deserialize<Wall>(message);
-                    World.ReplaceWall(wall);
+                    world.ReplaceWall(wall);
                     break;
                 case "power":
                     Powerup? powerup = JsonSerializer.Deserialize<Powerup>(message);
-                    World.ReplacePowerup(powerup);
+                    world.ReplacePowerup(powerup);
                     break;
             }
         }
@@ -55,6 +57,7 @@ public class NetworkController
 
     }
 
+    
     public void HandleNetwork(string name, string host, int port, World world)
     {
         NetworkConnection network = new NetworkConnection();
@@ -64,11 +67,11 @@ public class NetworkController
         IsConnected = true;
         
         string snakeID = network.ReadLine();
-        World.UserId = int.Parse(snakeID);
+        world.UserId = int.Parse(snakeID);
         string worldSize = network.ReadLine();
         int worldSizeAsInt = int.Parse(worldSize);
-        World.Width = worldSizeAsInt;
-        World.Height = worldSizeAsInt;
+        world.Width = worldSizeAsInt;
+        world.Height = worldSizeAsInt;
                 
         while ( network.IsConnected )
         {
@@ -76,7 +79,10 @@ public class NetworkController
             try
             {
                 string message = network.ReadLine();
-                UpdateWorld(message);
+                lock (world)
+                {
+                    UpdateWorld(message, world);
+                }
                         
                 // Since we are changing the UI from another thread, we need to 
                 // use the dispatcher for StateHasChanged
