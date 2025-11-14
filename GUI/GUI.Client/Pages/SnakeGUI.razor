@@ -20,7 +20,7 @@
         <label>Name</label><input id="name" disabled="@_networkController.IsConnected" type="text" @bind="_name" />
         @if ( _networkController.IsConnected )
         {
-            //<button class="btn btn-primary" @onclick="_networkController.Disconnect">Disconnect</button>
+            @* <button class="btn btn-primary" @onclick="_networkController.Disconnect">Disconnect</button> *@
         }
         else
         {
@@ -105,14 +105,11 @@
     {
         try
         {
-            // _networkController = new NetworkController();
-            
-
             // Communicating with the server needs to be asynchronous so that the UI thread 
             // can continue drawing.
             new Thread( () =>
             {
-            //    _networkController.HandleNetwork(_name, _serverNameOrAddress, _serverPort);
+                _networkController.HandleNetwork(_name, _serverNameOrAddress, _serverPort, _world);
             } ).Start();
         }
         catch
