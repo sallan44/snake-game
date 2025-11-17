@@ -1,0 +1,23 @@
+namespace GUI.Client.Models;
+
+/// <summary>
+/// Public class representing how the client will tell the server what it wants to do (what direction it wants to move).
+/// Designed and written by Sam Allan and Winston Rogers.
+/// </summary>
+public class ControlCommand
+{
+    /// <summary>
+    ///     A string representing whether the player wants to move or not, and the desired
+    ///     direction. Possible values are: "none", "up", "left", "down", "right".
+    /// </summary>
+    public string moving;
+
+    /// <summary>
+    ///     Default constructor used for JSON libraries
+    /// </summary>
+    public ControlCommand(string moving)
+    {
+        
+    }
+    
+}

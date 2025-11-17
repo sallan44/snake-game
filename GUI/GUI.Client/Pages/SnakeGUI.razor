@@ -1,6 +1,5 @@
 ﻿@page "/snake"
 @rendermode InteractiveServer
-@using System.ComponentModel
 @using Blazor.Extensions
 @using Blazor.Extensions.Canvas
 @using Blazor.Extensions.Canvas.Canvas2D
@@ -20,7 +19,7 @@
         <label>Name</label><input id="name" disabled="@_networkController.IsConnected" type="text" @bind="_name" />
         @if ( _networkController.IsConnected )
         {
-            @* <button class="btn btn-primary" @onclick="_networkController.Disconnect">Disconnect</button> *@
+            <button class="btn btn-primary" @onclick="_networkController.DisconnectFromServer">Disconnect</button>
         }
         else
         {
@@ -54,12 +53,12 @@
     /// <summary>
     ///     The network controller object that connects the model and view
     /// </summary>
-    private NetworkController _networkController = new();
+    private readonly NetworkController _networkController = new();
 
     /// <summary>
     ///     The main world model the game will reference
     /// </summary>
-    private World _world = new();
+    private readonly World _world = new();
 
     /// <summary>
     ///     The name of the user's snake that is inputted
@@ -74,12 +73,13 @@
             _context = await _canvasReference.CreateCanvas2DAsync();
             await JsRuntime.InvokeAsync<object>( "initRenderJS", DotNetObjectReference.Create( this ) );
 
-            new Thread(() => GameLoop()).Start();
+            // await GameLoop();
 
             // in the meantime, draw something to initialize the canvas
             // you may want to remove this after you are drawing something
             // await _context.SetFillStyleAsync("lightblue");
             // await _context.FillRectAsync( 0, 0, 1000, 1000 );
+            // await _context.DrawImageAsync(_backgroundImage, -500, -500, _world.Width, _world.Height);
         }
     }
 
@@ -92,6 +92,8 @@
         //       invoke some controller method to send the appropriate command to the server
 
 
+        //make sure to set name to the first message sent
+        
         // TODO: Remove this, which is just here to show you what the 'key' string is for whatever key you pressed
         Debug.WriteLine("key pressed: " + key);
     }
@@ -111,6 +113,7 @@
             {
                 _networkController.HandleNetwork(_name, _serverNameOrAddress, _serverPort, _world);
             } ).Start();
+            GameLoop();
         }
         catch
         {
@@ -119,15 +122,23 @@
 
     }
 
-    private void GameLoop()
+    /// <summary>
+    ///     Main game loop of our snake game. Calls draw method within an infinite loop.
+    /// </summary>
+    private async Task GameLoop()
     {
+        //sets style of snake to be drawn (will need to change)
+        await _context.SetStrokeStyleAsync("red");
+        await _context.SetLineWidthAsync(4);
         while(true)
         {
-            Draw();
-            StateHasChanged();
+            await Draw();
         }
     }
 
+    /// <summary>
+    ///     Centers screen on snake and draws all objects from world model onto screen.
+    /// </summary>
     private async Task Draw()
     {
         await _context.BeginBatchAsync();
@@ -152,25 +163,41 @@
         }
         
         // Draw the background:
-        await _context.DrawImageAsync( _backgroundImage, -_world.Width / 2, -_world.Height / 2, _world.Width, _world.Height );
-        //lock (World)
-        //{
-            // copy world
-        //}
-        // draw all sprites from copy
-    }
+        await _context.DrawImageAsync(_backgroundImage, -500, -500, _world.Width, _world.Height);
 
-    private async void DrawSnake()
-    {
+        World copy;
+        lock (_world)
+        {
+            copy = new World(_world);
+        }
+
+        await DrawSnakes(copy);
         
+        await _context.RestoreAsync();
+        await _context.EndBatchAsync();
+    }
+    
+    private async Task DrawSnakes(World world)
+    {
+        foreach (Snake snake in world.GetSnakes().Values)
+        {
+            List<Point2D> body = snake.body;
+            for (int i = 1; i < body.Count; i++)
+            {
+                await _context.BeginPathAsync();
+                await _context.MoveToAsync(body[i-1].X, body[i-1].Y);
+                await _context.MoveToAsync(body[i].X, body[i].Y);
+                await _context.StrokeAsync();
+            }
+        }
     }
 
-    private async void DrawWall()
+    private async void DrawWalls()
     {
         
     }
     
-    private async void DrawPowerup()
+    private async void DrawPowerups()
     {
         
     }

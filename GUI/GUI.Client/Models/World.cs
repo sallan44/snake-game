@@ -22,11 +22,7 @@ public class World
     /// <summary>
     ///     The id number of the snake the user is connected to
     /// </summary>
-    public int UserId
-    {
-        get;
-        set;
-    }
+    public int UserId { get; set; }
 
     /// <summary>
     ///     Stored width of the frame
@@ -37,6 +33,28 @@ public class World
     ///     Stored height of the frame
     /// </summary>
     public int Height { get; set; } = 1000;
+    
+    /// <summary>
+    ///     Constructor used for creating a copy of a world object.
+    /// </summary>
+    /// <param name="world">The world to copy into he object</param>
+    public World(World world)
+    {
+        snakes = world.snakes;
+        walls = world.walls;
+        powerups = world.powerups;
+        UserId=world.UserId;
+        Width = world.Width;
+        Height = world.Height;
+    }
+
+    /// <summary>
+    ///     Constructor used for instantiating new world model with no preset variables.
+    /// </summary>
+    public World()
+    {
+        
+    }
 
     /// <summary>
     ///     Retrieves the snake dictionary
@@ -119,7 +137,6 @@ public class World
         powerups.Remove(powerup.power);
     }
     
-
     /// <summary>
     ///     Retreives snake from snake dictionary using specific id
     /// </summary>

@@ -1,4 +1,3 @@
-using System.Diagnostics.Tracing;
 using System.Text.Json;
 using GUI.Client.Models;
 
@@ -17,17 +16,75 @@ public class NetworkController
     // Once data flow is stable, hook it to the GUI so it draws the model.
     // Then, add keyboard controls to send movement commands.
 
+    private NetworkConnection network = new();
+
     /// <summary>
     ///     Whether the network connection is connected or not
     /// </summary>
     public bool IsConnected { get; private set; }
 
     /// <summary>
-    ///     
+    ///     Run its own thread to connect and retrieve messages from the server and update world model in
+    ///     the process. Also sets the user id of the snake, and world size before retrieving anything.
     /// </summary>
-    /// <param name="message"></param>
-    /// <param name="world"></param>
-    public void UpdateWorld(string message, World world)
+    /// <param name="name"></param>
+    /// <param name="host">The host for the network to connect to</param>
+    /// <param name="port">The prot for the network to connect to</param>
+    /// <param name="world">The world model to update after recieving messages</param>
+    public void HandleNetwork(string name, string host, int port, World world)
+    {
+        // network = new NetworkConnection();
+            
+        network.Connect( host, port);
+        
+        IsConnected = true;
+        network.Send(name);
+        
+        string snakeID = network.ReadLine();
+        world.UserId = int.Parse(snakeID);
+        string worldSize = network.ReadLine();
+        int worldSizeAsInt = int.Parse(worldSize);
+        world.Width = worldSizeAsInt;
+        world.Height = worldSizeAsInt;
+                
+        while ( network.IsConnected )
+        {
+                    
+            try
+            {
+                string message = network.ReadLine();
+                lock (world)
+                {
+                    UpdateWorld(message, world);
+                }
+                        
+                // Since we are changing the UI from another thread, we need to 
+                // use the dispatcher for StateHasChanged
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                // add anything needed here to handle a disconnection from the server
+            }
+        }
+        network.Disconnect();
+    }
+
+    /// <summary>
+    ///     Sets IsConnected to false so that HandleNetwork can safely disconnect from the server as well.
+    /// </summary>
+    public void DisconnectFromServer()
+    {
+        IsConnected = false;
+    }
+    
+    /// <summary>
+    ///     Helper method used to decide what kind of model to deserialize messages from the server
+    ///     into and add to the world model.
+    /// </summary>
+    /// <param name="message">The json string to deserialize</param>
+    /// <param name="world">the world model to update</param>
+    protected void UpdateWorld(string message, World world)
     {
         try
         {
@@ -55,42 +112,5 @@ public class NetworkController
             
         }
 
-    }
-
-    
-    public void HandleNetwork(string name, string host, int port, World world)
-    {
-        NetworkConnection network = new NetworkConnection();
-            
-        network.Connect( host, port);
-        
-        IsConnected = true;
-        
-        string snakeID = network.ReadLine();
-        world.UserId = int.Parse(snakeID);
-        string worldSize = network.ReadLine();
-        int worldSizeAsInt = int.Parse(worldSize);
-        world.Width = worldSizeAsInt;
-        world.Height = worldSizeAsInt;
-                
-        while ( network.IsConnected )
-        {
-                    
-            try
-            {
-                string message = network.ReadLine();
-                lock (world)
-                {
-                    UpdateWorld(message, world);
-                }
-                        
-                // Since we are changing the UI from another thread, we need to 
-                // use the dispatcher for StateHasChanged
-            }
-            catch
-            {
-                // add anything needed here to handle a disconnection from the server
-            }
-        }
     }
 }
