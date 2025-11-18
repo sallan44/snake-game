@@ -107,4 +107,28 @@ public class NetworkController
         }
 
     }
+
+    public void HandleUserInput(string input)
+    {
+        
+            switch (input)
+            {
+                case "w":
+                    network.Send(JsonSerializer.Serialize(new ControlCommand("up")));
+                    break;
+                case "a":
+                    network.Send(JsonSerializer.Serialize(new ControlCommand("left"))); 
+                    break;
+                case "s":
+                    network.Send(JsonSerializer.Serialize(new ControlCommand("down")));
+                    break;
+                case "d":
+                    network.Send(JsonSerializer.Serialize(new ControlCommand("right"))); 
+                    break;
+                default:
+                    network.Send(JsonSerializer.Serialize(new ControlCommand("none")));
+                    break;
+            }
+        
+    }
 }

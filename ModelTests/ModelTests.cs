@@ -50,4 +50,22 @@ public sealed class Test1
         Assert.AreEqual(462, point.Y);
     }
     
+    [TestMethod]
+    public void TestSerializePoint2D()
+    {
+        string json = "{\"X\":-689,\"Y\":462}";
+        Point2D point = JsonSerializer.Deserialize<Point2D>(json);
+        Assert.AreEqual(-689, point.X);
+        Assert.AreEqual(462, point.Y);
+    }
+
+    [TestMethod]
+    public void TestSerializeDeserializeCommand()
+    {
+        ControlCommand command = new ControlCommand("up");
+        string json = JsonSerializer.Serialize(command);
+        string expected = "{\"moving\":\"up\"}";
+        Assert.AreEqual(expected, json);
+    }
+    
 }

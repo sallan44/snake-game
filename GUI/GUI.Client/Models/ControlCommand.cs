@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace GUI.Client.Models;
 
 /// <summary>
@@ -10,14 +12,21 @@ public class ControlCommand
     ///     A string representing whether the player wants to move or not, and the desired
     ///     direction. Possible values are: "none", "up", "left", "down", "right".
     /// </summary>
+    [JsonInclude]
     public string moving;
 
     /// <summary>
-    ///     Default constructor used for JSON libraries
+    ///     Constructor to instantiate a ControlCommand with a direction
     /// </summary>
     public ControlCommand(string moving)
     {
-        
+        this.moving = moving;
     }
+    
+    /// <summary>
+    ///     Default Constructor to handle JSON use.
+    /// </summary>
+    public ControlCommand(){}
+    
     
 }

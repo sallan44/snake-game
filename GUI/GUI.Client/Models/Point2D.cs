@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace GUI.Client.Models;
 
 /// <summary>
@@ -9,10 +11,12 @@ public class Point2D
     /// <summary>
     ///     The X coordinate of the point
     /// </summary>
+    [JsonInclude]
     public int X { get; set; }
     /// <summary>
     ///     The Y coordinate of the point
     /// </summary>
+    [JsonInclude]
     public int Y { get; set; }
 
     /// <summary>
