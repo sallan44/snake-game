@@ -16,7 +16,7 @@ public class NetworkController
     // Once data flow is stable, hook it to the GUI so it draws the model.
     // Then, add keyboard controls to send movement commands.
 
-    private NetworkConnection network = new();
+    private readonly NetworkConnection network = new();
 
     /// <summary>
     ///     Whether the network connection is connected or not
@@ -35,9 +35,8 @@ public class NetworkController
     {
         // network = new NetworkConnection();
             
-        network.Connect( host, port);
-        
         IsConnected = true;
+        network.Connect( host, port);
         network.Send(name);
         
         string snakeID = network.ReadLine();
@@ -84,27 +83,22 @@ public class NetworkController
     /// </summary>
     /// <param name="message">The json string to deserialize</param>
     /// <param name="world">the world model to update</param>
-    protected void UpdateWorld(string message, World world)
+    private void UpdateWorld(string message, World world)
     {
         try
         {
-            JsonDocument doc = JsonDocument.Parse(message);
-            JsonElement root = doc.RootElement;
-            string model = root.EnumerateObject().First().Name;
-            switch (model)
+            if (message.StartsWith("{\"snake\":"))
             {
-                case "snake":
-                    Snake? snake = JsonSerializer.Deserialize<Snake>(message);
-                    world.ReplaceSnake(snake);
-                    break;
-                case "wall":
-                    Wall? wall = JsonSerializer.Deserialize<Wall>(message);
-                    world.ReplaceWall(wall);
-                    break;
-                case "power":
-                    Powerup? powerup = JsonSerializer.Deserialize<Powerup>(message);
-                    world.ReplacePowerup(powerup);
-                    break;
+                Snake? snake = JsonSerializer.Deserialize<Snake>(message);
+                world.ReplaceSnake(snake);
+            } else if (message.StartsWith("{\"wall\":"))
+            {
+                Wall? wall = JsonSerializer.Deserialize<Wall>(message);
+                world.ReplaceWall(wall);
+            } else if (message.StartsWith("{\"power\":"))
+            {
+                Powerup? powerup = JsonSerializer.Deserialize<Powerup>(message);
+                world.ReplacePowerup(powerup);
             }
         }
         catch (Exception)

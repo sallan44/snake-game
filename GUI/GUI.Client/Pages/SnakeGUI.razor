@@ -103,7 +103,7 @@
     /// Attempt to connect to the server, then start an asynchronous loop
     /// to receive and display messages.
     /// </summary>
-    private void ConnectToServer()
+    private async Task ConnectToServer()
     {
         try
         {
@@ -113,7 +113,7 @@
             {
                 _networkController.HandleNetwork(_name, _serverNameOrAddress, _serverPort, _world);
             } ).Start();
-            GameLoop();
+            await GameLoop();
         }
         catch
         {
@@ -130,9 +130,10 @@
         //sets style of snake to be drawn (will need to change)
         await _context.SetStrokeStyleAsync("red");
         await _context.SetLineWidthAsync(4);
-        while(true)
+        while(_networkController.IsConnected)
         {
             await Draw();
+            await Task.Delay(20);
         }
     }
 
@@ -170,9 +171,7 @@
         {
             copy = new World(_world);
         }
-
         await DrawSnakes(copy);
-        
         await _context.RestoreAsync();
         await _context.EndBatchAsync();
     }
@@ -186,7 +185,7 @@
             {
                 await _context.BeginPathAsync();
                 await _context.MoveToAsync(body[i-1].X, body[i-1].Y);
-                await _context.MoveToAsync(body[i].X, body[i].Y);
+                await _context.LineToAsync(body[i].X, body[i].Y);
                 await _context.StrokeAsync();
             }
         }
