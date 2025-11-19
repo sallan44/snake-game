@@ -24,7 +24,7 @@ public class NetworkController
     public bool IsConnected { get; private set; }
 
     /// <summary>
-    ///     Run its own thread to connect and retrieve messages from the server and update world model in
+    ///     Runs its own thread to connect and retrieve messages from the server and update world model in
     ///     the process. Also sets the user id of the snake, and world size before retrieving anything.
     /// </summary>
     /// <param name="name"></param>
@@ -68,6 +68,33 @@ public class NetworkController
         }
         network.Disconnect();
     }
+    
+    /// <summary>
+    ///     Creates a ControlCommand object, serializes it, and sends it to the server when taking in inputs form the user.
+    /// </summary>
+    /// <param name="input">The input received from the user when clicking a letter</param>
+    public void HandleUserInput(string input)
+    {
+        
+        switch (input)
+        {
+            case "w":
+                network.Send(JsonSerializer.Serialize(new ControlCommand("up")));
+                break;
+            case "a":
+                network.Send(JsonSerializer.Serialize(new ControlCommand("left"))); 
+                break;
+            case "s":
+                network.Send(JsonSerializer.Serialize(new ControlCommand("down")));
+                break;
+            case "d":
+                network.Send(JsonSerializer.Serialize(new ControlCommand("right"))); 
+                break;
+            default:
+                network.Send(JsonSerializer.Serialize(new ControlCommand("none")));
+                break;
+        }
+    }
 
     /// <summary>
     ///     Sets IsConnected to false so that HandleNetwork can safely disconnect from the server as well.
@@ -106,29 +133,5 @@ public class NetworkController
             
         }
 
-    }
-
-    public void HandleUserInput(string input)
-    {
-        
-            switch (input)
-            {
-                case "w":
-                    network.Send(JsonSerializer.Serialize(new ControlCommand("up")));
-                    break;
-                case "a":
-                    network.Send(JsonSerializer.Serialize(new ControlCommand("left"))); 
-                    break;
-                case "s":
-                    network.Send(JsonSerializer.Serialize(new ControlCommand("down")));
-                    break;
-                case "d":
-                    network.Send(JsonSerializer.Serialize(new ControlCommand("right"))); 
-                    break;
-                default:
-                    network.Send(JsonSerializer.Serialize(new ControlCommand("none")));
-                    break;
-            }
-        
     }
 }

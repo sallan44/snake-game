@@ -4,6 +4,7 @@
 @using Blazor.Extensions.Canvas
 @using Blazor.Extensions.Canvas.Canvas2D
 @using System.Diagnostics
+@using System.Security.Cryptography
 @using GUI.Client.Controllers
 @using GUI.Client.Models
 @inject IJSRuntime JsRuntime;
@@ -32,6 +33,9 @@
 </div>
 
 <img @ref="_backgroundImage" src="images/Background.png" style="display: none" alt=""/>
+<img @ref="_wallImage" src="images/WallSprite.png" style="display: none" alt=""/>
+<img @ref="_powerImage" src="images/fireball.png" style="display: none" alt=""/>
+<img @ref="_snakeImage" src="images/snake.png" style="display: none" alt=""/>
 
 @code
 {
@@ -39,6 +43,9 @@
     private Canvas2DContext _context = null!;
     private IJSObjectReference _jsModule = null!;
     private ElementReference _backgroundImage;
+    private ElementReference _snakeImage;
+    private ElementReference _wallImage;
+    private ElementReference _powerImage;
 
     /// <summary>
     ///     Default server name
@@ -64,6 +71,10 @@
     ///     The name of the user's snake that is inputted
     /// </summary>
     private string _name = "";
+    
+    private static readonly Random _random = new();
+    
+    private readonly string _color = $"#{_random.Next(0x1000000):X6}";
 
     protected override async Task OnAfterRenderAsync( bool firstRender )
     {
@@ -82,22 +93,14 @@
             // await _context.DrawImageAsync(_backgroundImage, -500, -500, _world.Width, _world.Height);
         }
     }
-
-
-
+    
     [JSInvokable]
     public void HandleKeyPress( string key )
     {
-        
         if (_networkController.IsConnected)
         {
             _networkController.HandleUserInput(key);
         }
-       
-        
-        
-        // TODO: Remove this, which is just here to show you what the 'key' string is for whatever key you pressed
-        Console.WriteLine("key pressed: " + key);
     }
     
     /// <summary>
@@ -129,9 +132,9 @@
     /// </summary>
     private async Task GameLoop()
     {
-        //sets style of snake to be drawn (will need to change)
-        await _context.SetStrokeStyleAsync("red");
-        await _context.SetLineWidthAsync(4);
+        await _context.SetStrokeStyleAsync(_color);
+        await _context.SetLineWidthAsync(20);
+        
         while(_networkController.IsConnected)
         {
             await Draw();
@@ -145,6 +148,9 @@
     private async Task Draw()
     {
         await _context.BeginBatchAsync();
+        
+        await _context.SetFillStyleAsync("lightblue");
+        await _context.FillRectAsync(0, 0, _world.Width, _world.Height);
             
         // clip the view so that objects drawn outside the canvas will not be shown
         await _context.BeginPathAsync();
@@ -158,7 +164,8 @@
         
         if (_world.GetSnakes().ContainsKey(_world.UserId))
         {
-            await _context.TranslateAsync( -_world.GetUserSnake().GetHead().X, -_world.GetUserSnake().GetHead().Y );
+            Point2D userSnakeHead = _world.GetUserSnake().GetHead();
+            await _context.TranslateAsync( -userSnakeHead.X, -userSnakeHead.Y );
         }
         else
         {
@@ -174,10 +181,17 @@
             copy = new World(_world);
         }
         await DrawSnakes(copy);
+        await DrawWalls(copy);
+        await DrawPowerups(copy);
+        
         await _context.RestoreAsync();
         await _context.EndBatchAsync();
     }
     
+    /// <summary>
+    ///     Draws all the snakes held in the world model to the screen.
+    /// </summary>
+    /// <param name="world">The copy of the world model to retrieve data from</param>
     private async Task DrawSnakes(World world)
     {
         foreach (Snake snake in world.GetSnakes().Values)
@@ -186,21 +200,50 @@
             for (int i = 1; i < body.Count; i++)
             {
                 await _context.BeginPathAsync();
-                await _context.MoveToAsync(body[i-1].X, body[i-1].Y);
-                await _context.LineToAsync(body[i].X, body[i].Y);
+                await _context.MoveToAsync(body[i-1].X + 500, body[i-1].Y + 500);
+                await _context.LineToAsync(body[i].X + 500, body[i].Y + 500);
                 await _context.StrokeAsync();
+                if (i == body.Count - 1)
+                {
+                    // await _context.SetFillStyleAsync(_color);
+                    //  await _context.ArcAsync(body[i].X + 500, body[i].Y + 500, 25,0, 2 * Math.PI, false);
+                    //  await _context.FillAsync();
+                    await _context.DrawImageAsync(_snakeImage, body[i].X + 475, body[i].Y + 475, 50, 50);
+                    await _context.SetFillStyleAsync("white");
+                    await _context.SetFontAsync("16px Arial");
+                    await _context.FillTextAsync(_name, body[i].X + 485, body[i].Y + 485);
+                }
             }
         }
     }
 
-    private async void DrawWalls()
+    /// <summary>
+    ///     Draws all the walls held in the world model to the screen.
+    /// </summary>
+    /// <param name="world">The copy of the world model to retrieve data from</param>
+    private async Task DrawWalls(World world)
     {
-        
+        foreach (Wall wall in world.GetWalls().Values)
+        {
+            double dy = wall.p2.Y - wall.p1.Y;
+            double dx = wall.p2.X - wall.p1.X;
+            double length = Math.Sqrt(dx * dx + dy * dy);
+            double angle = Math.Atan(dy/dx);
+            await _context.RotateAsync((float)angle);
+            await _context.DrawImageAsync(_wallImage, wall.p1.X, wall.p1.Y, length, 100);
+        }
     }
     
-    private async void DrawPowerups()
+    /// <summary>
+    ///     Draws all the powerups held in the world model to the screen.
+    /// </summary>
+    /// <param name="world">The copy of the world model to retrieve data from</param>
+    private async Task DrawPowerups(World world)
     {
-        
+        foreach (Powerup p in world.GetPowerups().Values)
+        { 
+            await _context.DrawImageAsync(_powerImage, p.loc.X, p.loc.Y, 100, 100);
+        }
     }
 }
 
