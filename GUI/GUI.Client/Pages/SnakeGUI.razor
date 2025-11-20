@@ -3,8 +3,6 @@
 @using Blazor.Extensions
 @using Blazor.Extensions.Canvas
 @using Blazor.Extensions.Canvas.Canvas2D
-@using System.Diagnostics
-@using System.Security.Cryptography
 @using GUI.Client.Controllers
 @using GUI.Client.Models
 @inject IJSRuntime JsRuntime;
@@ -33,7 +31,6 @@
 </div>
 
 <img @ref="_backgroundImage" src="images/Background.png" style="display: none" alt=""/>
-<img @ref="_wallImage" src="images/WallSprite.png" style="display: none" alt=""/>
 <img @ref="_powerImage" src="images/fireball.png" style="display: none" alt=""/>
 <img @ref="_snakeImage" src="images/snake.png" style="display: none" alt=""/>
 
@@ -44,7 +41,6 @@
     private IJSObjectReference _jsModule = null!;
     private ElementReference _backgroundImage;
     private ElementReference _snakeImage;
-    private ElementReference _wallImage;
     private ElementReference _powerImage;
 
     /// <summary>
@@ -72,9 +68,10 @@
     /// </summary>
     private string _name = "";
     
-    private static readonly Random _random = new();
-    
-    private readonly string _color = $"#{_random.Next(0x1000000):X6}";
+    /// <summary>
+    ///     Random color string generated using a Random variable for new snake colors.
+    /// </summary>
+    private readonly string _color = $"#{new Random().Next(0x1000000):X6}";
 
     protected override async Task OnAfterRenderAsync( bool firstRender )
     {
@@ -83,14 +80,6 @@
             _jsModule = await JsRuntime.InvokeAsync<IJSObjectReference>( "import", "./Pages/SnakeGUI.razor.js" );
             _context = await _canvasReference.CreateCanvas2DAsync();
             await JsRuntime.InvokeAsync<object>( "initRenderJS", DotNetObjectReference.Create( this ) );
-
-            // await GameLoop();
-
-            // in the meantime, draw something to initialize the canvas
-            // you may want to remove this after you are drawing something
-            // await _context.SetFillStyleAsync("lightblue");
-            // await _context.FillRectAsync( 0, 0, 1000, 1000 );
-            // await _context.DrawImageAsync(_backgroundImage, -500, -500, _world.Width, _world.Height);
         }
     }
     
@@ -133,7 +122,7 @@
     private async Task GameLoop()
     {
         await _context.SetStrokeStyleAsync(_color);
-        await _context.SetLineWidthAsync(20);
+        await _context.SetLineWidthAsync(10);
         
         while(_networkController.IsConnected)
         {
@@ -149,6 +138,8 @@
     {
         await _context.BeginBatchAsync();
         
+        await _context.SaveAsync();
+        
         await _context.SetFillStyleAsync("lightblue");
         await _context.FillRectAsync(0, 0, _world.Width, _world.Height);
             
@@ -158,28 +149,28 @@
         await _context.ClipAsync();
             
         // Because we are modifying the transformation matrix, we need to save it so we can restore it at the end
-        await _context.SaveAsync();
+        // await _context.SaveAsync();
             
         // Center on origin, move to center of view port
-        
-        if (_world.GetSnakes().ContainsKey(_world.UserId))
-        {
-            Point2D userSnakeHead = _world.GetUserSnake().GetHead();
-            await _context.TranslateAsync( -userSnakeHead.X, -userSnakeHead.Y );
-        }
-        else
-        {
-            await _context.TranslateAsync( 500, 500 );
-        }
+        Point2D head = _world.GetUserSnake().GetHead();
+        await _context.TranslateAsync( 500, 500 );
+        await _context.TranslateAsync( -head.X, -head.Y );
         
         // Draw the background:
-        await _context.DrawImageAsync(_backgroundImage, -500, -500, _world.Width, _world.Height);
+        await _context.DrawImageAsync(_backgroundImage, -_world.Width/2, -_world.Height/2, _world.Width, _world.Height);
 
         World copy;
         lock (_world)
         {
             copy = new World(_world);
         }
+        
+        // Snake userSnake = _world.GetUserSnake();
+        // await _context.SetFillStyleAsync("white");
+        // await _context.SetFontAsync("50px Arial");
+        // await _context.FillTextAsync(userSnake.score.ToString(), userSnake.GetHead().X-500, userSnake.GetHead().Y-500);
+        
+        //draw sprites
         await DrawSnakes(copy);
         await DrawWalls(copy);
         await DrawPowerups(copy);
@@ -200,18 +191,15 @@
             for (int i = 1; i < body.Count; i++)
             {
                 await _context.BeginPathAsync();
-                await _context.MoveToAsync(body[i-1].X + 500, body[i-1].Y + 500);
-                await _context.LineToAsync(body[i].X + 500, body[i].Y + 500);
+                await _context.MoveToAsync(body[i-1].X, body[i-1].Y);
+                await _context.LineToAsync(body[i].X, body[i].Y);
                 await _context.StrokeAsync();
                 if (i == body.Count - 1)
                 {
-                    // await _context.SetFillStyleAsync(_color);
-                    //  await _context.ArcAsync(body[i].X + 500, body[i].Y + 500, 25,0, 2 * Math.PI, false);
-                    //  await _context.FillAsync();
-                    await _context.DrawImageAsync(_snakeImage, body[i].X + 475, body[i].Y + 475, 50, 50);
+                    await _context.DrawImageAsync(_snakeImage, body[i].X -25, body[i].Y - 25, 50, 50);
                     await _context.SetFillStyleAsync("white");
                     await _context.SetFontAsync("16px Arial");
-                    await _context.FillTextAsync(_name, body[i].X + 485, body[i].Y + 485);
+                    await _context.FillTextAsync(_name, body[i].X -15, body[i].Y - 15);
                 }
             }
         }
@@ -225,12 +213,30 @@
     {
         foreach (Wall wall in world.GetWalls().Values)
         {
-            double dy = wall.p2.Y - wall.p1.Y;
-            double dx = wall.p2.X - wall.p1.X;
-            double length = Math.Sqrt(dx * dx + dy * dy);
-            double angle = Math.Atan(dy/dx);
-            await _context.RotateAsync((float)angle);
-            await _context.DrawImageAsync(_wallImage, wall.p1.X, wall.p1.Y, length, 100);
+            int p1X = wall.p1.X;
+            int p1Y = wall.p1.Y;
+            int p2X = wall.p2.X;
+            int p2Y = wall.p2.Y;
+
+            bool isVertical = p1X == p2X; 
+            bool isHorizontal = p1Y == p2Y; 
+            await _context.SetFillStyleAsync("grey");
+
+            if (isVertical)
+            {
+                int topY = Math.Min(p1Y, p2Y);
+                int bottomY = Math.Max(p1Y, p2Y);
+                double height = bottomY - topY+50;
+                await _context.FillRectAsync(p1X-25, topY-25, 50, height);
+
+            } else if (isHorizontal)
+            {
+                int leftX = Math.Min(p1X, p2X);
+                int rightX = Math.Max(p1X, p2X);
+                double width = rightX - leftX+50;
+                await _context.FillRectAsync(leftX-25, p1Y-25, width, 50);
+            }
+
         }
     }
     
@@ -242,7 +248,7 @@
     {
         foreach (Powerup p in world.GetPowerups().Values)
         { 
-            await _context.DrawImageAsync(_powerImage, p.loc.X, p.loc.Y, 100, 100);
+            await _context.DrawImageAsync(_powerImage, p.loc.X, p.loc.Y, 16, 16);
         }
     }
 }
