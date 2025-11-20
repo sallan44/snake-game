@@ -53,6 +53,10 @@ public class Snake
     {
     }
 
+    /// <summary>
+    /// Method used to get the Point2D object that represents the head of this snake object.
+    /// </summary>
+    /// <returns> Point2D object that represents the head of this snake. </returns>
     public Point2D GetHead()
     {
         return body[body.Count-1];
