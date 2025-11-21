@@ -9,41 +9,44 @@
 
 <PageTitle> Snake </PageTitle>
 
-<div id="ConnectionInputs">
-    <div class="input-row">
-        <label for="url"> Server Address: </label>
-        <input id="url" disabled="@_networkController.IsConnected()" type="text" @bind="_serverNameOrAddress" />
-        <label for="url"> Port: </label>
-        <input id="port" disabled="@_networkController.IsConnected()" type="number" @bind="_serverPort" class="port" />
-        <label>Name</label><input id="name" disabled="@_networkController.IsConnected()" type="text" @bind="_name" />
-        @if ( _networkController.IsConnected() )
-        {
-            <button class="btn btn-primary" @onclick="DisconnectFromServer">Disconnect</button>
-        }
-        else
-        {
-            <button class="btn btn-primary" @onclick="ConnectToServer">Connect</button>
-        }
-    </div>
-</div>
-<div id="snakeCanvas" style="position: fixed; width: 100%; height: 100%">
-    <BECanvas Width="1000" Height="1000" @ref="_canvasReference"></BECanvas>
-</div>
-
-<div class="table-container">
-    @if (ShowError) 
-    {
+@if (ShowError)
+{
+    <div class="table-container">
         <div class="centered-card text-center">
             <span>Failed to connect to Server</span>
             <br/>
             <button class="btn btn-danger" @onclick="DismissError">OK</button>
         </div>
-    }
-</div>
+    </div>
+}
+else
+{
+    <div id="ConnectionInputs">
+        <div class="input-row">
+            <label for="url"> Server Address: </label>
+            <input id="url" disabled="@_networkController.IsConnected()" type="text" @bind="_serverNameOrAddress" />
+            <label for="url"> Port: </label>
+            <input id="port" disabled="@_networkController.IsConnected()" type="number" @bind="_serverPort" class="port" />
+            <label>Name</label><input id="name" disabled="@_networkController.IsConnected()" type="text" @bind="_name" />
+            @if ( _networkController.IsConnected() )
+            {
+                <button class="btn btn-primary" @onclick="DisconnectFromServer">Disconnect</button>
+            }
+            else
+            {
+                <button class="btn btn-primary" @onclick="ConnectToServer">Connect</button>
+            }
+        </div>
+    </div>
+    <div id="snakeCanvas" style="position: fixed; width: 100%; height: 100%">
+        <BECanvas Width="1000" Height="1000" @ref="_canvasReference"></BECanvas>
+    </div>
+}
 
 <img @ref="_backgroundImage" src="images/Background.png" style="display: none" alt=""/>
 <img @ref="_powerImage" src="images/fireball.png" style="display: none" alt=""/>
 <img @ref="_snakeImage" src="images/snake.png" style="display: none" alt=""/>
+<img @ref="_skullImage" src="images/skull.png" style="display: none" alt=""/>
 
 @code
 {
@@ -53,6 +56,7 @@
     private ElementReference _backgroundImage;
     private ElementReference _snakeImage;
     private ElementReference _powerImage;
+    private ElementReference _skullImage;
 
     /// <summary>
     ///     Default server name
@@ -80,16 +84,19 @@
     private string _name = "";
 
     /// <summary>
-    ///     Dictionary to hold all colors for each snake
-    /// </summary>
-    private readonly Dictionary<int, string> _snakeColors = new();
-
-    /// <summary>
     ///     Bool regarding whether to show error on screen when unable to connect to server
     /// </summary>
     private bool ShowError;
+
+    /// <summary>
+    ///     A dictionary to hold all the snakes colors
+    /// </summary>
+    private Dictionary<int, string> _snakeColors = new();
     
-    private readonly Random rng = new Random();
+    /// <summary>
+    ///     Dictionary to hold all colors for each snake 
+    /// </summary>
+    private readonly string[] possibleColors = ["red", "orange", "yellow", "green", "blue", "purple", "pink", "black"];
 
     protected override async Task OnAfterRenderAsync( bool firstRender )
     {
@@ -121,7 +128,6 @@
     /// </summary>
     private async Task ConnectToServer()
     {
-        bool success;
         try
         {
             // Communicating with the server needs to be asynchronous so that the UI thread 
@@ -129,20 +135,13 @@
             new Thread( () =>
             {
                 _networkController.HandleNetwork(_name, _serverNameOrAddress, _serverPort, _world);
+                ShowError = true;
             } ).Start();
             await GameLoop();
-            success = true;
         }
         catch
         {
             // add anything needed here to handle a failure to connect
-            success = false;
-        }
-
-        if (!success)
-        {
-            ShowError = true;
-            StateHasChanged();
         }
     }
 
@@ -169,9 +168,7 @@
     ///     Main game loop of our snake game. Calls draw method within an infinite loop.
     /// </summary>
     private async Task GameLoop()
-    {
-        
-        
+    { 
         while(true)
         {
             Thread.Sleep(20);
@@ -189,6 +186,9 @@
         {
             copy = new World(_world);
         }
+
+        // if (copy.GetSnakes().Count == 0)
+        //     return;
         
         await _context.BeginBatchAsync();
         
@@ -214,7 +214,8 @@
         //draw sprites
         await DrawWalls(copy);
         await DrawPowerups(copy);
-        await DrawSnakes(copy);
+        if (copy.GetSnakes().Count > 0)
+            await DrawSnakes(copy);
         
         await _context.RestoreAsync();
         await _context.EndBatchAsync();
@@ -228,16 +229,15 @@
     {
         foreach (Snake snake in world.GetSnakes().Values)
         {
-            // if (snake.join)
-            // {
-            //     lock (_snakeColors)
-            //     {
-            //         string color = $"#{rng.Next(0x1000000):X6}";
-            //         _snakeColors[snake.snake] = color;
-            //     }
-            // }
             await _context.SetLineWidthAsync(10);
-            await _context.SetStrokeStyleAsync("white");
+            if (snake.join)
+            {
+                string color = possibleColors[snake.snake % 8];
+                _snakeColors[snake.snake] = color;
+            }
+            
+            string c = snake.alive ? _snakeColors[snake.snake] : "white";
+            await _context.SetStrokeStyleAsync(c);
             List<Point2D> body = snake.body;
             for (int i = 1; i < body.Count; i++)
             {
@@ -248,7 +248,9 @@
                 if (i == body.Count - 1)
                 {
                     Point2D point = body[i];
-                    await _context.DrawImageAsync(_snakeImage, point.X -25, point.Y - 25, 50, 50);
+                    ElementReference pic = snake.alive ? _snakeImage : _skullImage;
+                    int size = snake.alive ? 50 : 75;
+                    await _context.DrawImageAsync(pic, point.X - (size/2), point.Y - (size/2), size, size);
                     await _context.SetFillStyleAsync("white");
                     await _context.SetFontAsync("20px Arial");
                     await _context.FillTextAsync(snake.name + ": " + snake.score, point.X -25, point.Y - 25);

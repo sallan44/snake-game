@@ -4,13 +4,56 @@
 
 <h1>Snake Game</h1>
 
-<div>
+<h3>
+    Gameplay
+</h3>
+<p>
     This program is a snake game similar to that of snake.io. The
-    user takes control of a snake and moves around in search of powerups
-    that increase the user's score. The snake game also features walls as
+    user begins by connecting to the server, providing a name for their snake. 
+    Be aware, the server will accept an empty string as a name. Duplicate
+    names are fine since every snake is given a unique snake id. Users take control 
+    of a snake and move around in search of powerups (fireballs in our case) that 
+    increase the user's score. The snake game also features walls as
     well as other snakes controlled by other users. If a snake's head makes
-    contact with another snake or wall the snake dies. Upon dying the snake
-    will respawn in another location away from other snakes with a score
-    reset to zero. Control inputs are W for up, A for left, S for down,
-    and D for right.
-</div>
+    contact with another snake or wall, it dies. When a snake dies, it's body turns
+    white and its head into a skull. Upon dying the snake
+    will respawn in another location away from other snakes with a score reset 
+    to zero. Control inputs are W for up, A for left, S for down, and D for right.
+</p>
+<h3>
+    Design Decisions and Performance
+</h3>
+<p>
+    Every snake is given a random color, the first eight being unique. We used an array
+    to store these colors and access the index of a certain colors using the snakes ID.
+    This allows for quick access for a small number of required colors. If an exception
+    is thrown attempting to connect to a server, the GUI will check this and display
+    and error message, allowing for easy return and future socket connections.
+    This is checked in our HandleConnection thread, which will return if the exception is
+    thrown; it than sets a boolean to show the error to true. We used element references
+    for all of our images, including our background, snake head,
+    skull head, and powerup.
+</p>
+<p>
+    Our game loop runs a simple while loop that draws all of the sprites after making 
+    a copy of the world model. It checks if any snakes exist before drawing them to reduce
+    errors. Our network controller gathers the first few inputs after sending a name to the
+    server, and sets the world information. It than begins an infinite loop to receive messages,
+    calling another private method to deserialize into models. All of our models have default 
+    constructors in order for the JSON libraries to function properly. Our world model, however,
+    hold three dictionaries: one for snakes, one for walls, and a final for powerups. With the number
+    of sprites stored in this game, we prioritized access over memory, thus reinforcing our data
+    structure choice. Our world model also has numerous other methods used for miscellaneous 
+    purposes in the GUI.
+    </p>
+<p>
+        The controller handles user input using a basic switch statement, allowing for only the 
+    correct inputs and mitigating any wrong ones, while also maximizing speed performance. One 
+    hindrance of our game is that you must wait a little prior to clicking connect, as it sometimes
+    displays finicky behavior. Although we couldn't pinpoint the cause of this, we found that a
+    waiting a few second aids performance. Furthermore, when opening multiple tabs, only the first
+    user to open's page is rendered. All other snakes in the game still appear and behave normally, 
+    yet they don't render on the other tab. This behavior is also evident with the AI clients. If you
+    click connect after starting the AI client server, your screen will not render for some reason. If 
+    you connect before starting the AI server, all will show up and show no issues.
+</p>

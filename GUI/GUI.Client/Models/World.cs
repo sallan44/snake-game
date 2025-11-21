@@ -118,24 +118,6 @@ public class World
     {
         snakes.Remove(snake.snake);
     }
-
-    /// <summary>
-    ///     Removes given wall to dictionary holding all walls for model to keep track of
-    /// </summary>
-    /// <param name="wall">The given wall to remove</param>
-    public void RemoveWall(Wall wall)
-    {
-        walls.Remove(wall.wall);
-    }
-
-    /// <summary>
-    ///     Removes given powerup to dictionary holding all powerups for model to keep track of
-    /// </summary>
-    /// <param name="powerup">The given powerup to remove</param>
-    public void RemovePowerup(Powerup powerup)
-    {
-        powerups.Remove(powerup.power);
-    }
     
     /// <summary>
     ///     Retreives snake from snake dictionary using specific id

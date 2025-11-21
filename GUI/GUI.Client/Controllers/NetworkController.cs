@@ -22,10 +22,18 @@ public class NetworkController
     /// <param name="host">The host for the network to connect to</param>
     /// <param name="port">The prot for the network to connect to</param>
     /// <param name="world">The world model to update after receiving messages</param>
+    /// /// <param name="showError">A bool regarding gto show a connection error on the GUI</param>
     public void HandleNetwork(string name, string host, int port, World world)
     {
 
-        network.Connect(host, port);
+        try
+        {
+            network.Connect(host, port);
+        }
+        catch
+        {
+            return;
+        }
             
         network.Send(name);
         
@@ -50,9 +58,8 @@ public class NetworkController
                 // Since we are changing the UI from another thread, we need to 
                 // use the dispatcher for StateHasChanged
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                Console.WriteLine(e);
                 // add anything needed here to handle a disconnection from the server
             }
         }
@@ -116,14 +123,12 @@ public class NetworkController
             if (message.StartsWith("{\"snake\":"))
             {
                 Snake? snake = JsonSerializer.Deserialize<Snake>(message);
-                // string color = world.GetSnakeColor(snake.snake);
-                // snake.color = color;
                 if (snake.dc)
                 {
                     world.RemoveSnake(snake);
                 }
-                else world.ReplaceSnake(snake);
-                //make sure to remove snakes for world, also color issue
+                else 
+                    world.ReplaceSnake(snake);
             } else if (message.StartsWith("{\"wall\":"))
             {
                 Wall? wall = JsonSerializer.Deserialize<Wall>(message);
