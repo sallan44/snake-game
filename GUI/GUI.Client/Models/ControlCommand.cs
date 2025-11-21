@@ -22,11 +22,14 @@ public class ControlCommand
     {
         this.moving = moving;
     }
-    
+
     /// <summary>
     ///     Default Constructor to handle JSON use.
     /// </summary>
-    public ControlCommand(){}
+    public ControlCommand()
+    {
+        
+    }
     
     
 }

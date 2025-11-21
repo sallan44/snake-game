@@ -140,15 +140,9 @@ public class World
     /// <summary>
     ///     Retreives snake from snake dictionary using specific id
     /// </summary>
-    /// <param name="snakeId">The id for the particular snake</param>
     /// <returns>snake from snake dictionary using specific id</returns>
     public Snake GetUserSnake()
     {
         return snakes[UserId];
-    }
-
-    public string GetSnakeColor(int id)
-    {
-        return snakes[id].color;
     }
 }

@@ -79,14 +79,17 @@
     /// </summary>
     private string _name = "";
 
-    private bool ShowError;
+    /// <summary>
+    ///     Dictionary to hold all colors for each snake
+    /// </summary>
+    private readonly Dictionary<int, string> _snakeColors = new();
 
-    private void DismissError()
-    {
-        ShowError = false;
-        StateHasChanged();
-    }
+    /// <summary>
+    ///     Bool regarding whether to show error on screen when unable to connect to server
+    /// </summary>
+    private bool ShowError;
     
+    private readonly Random rng = new Random();
 
     protected override async Task OnAfterRenderAsync( bool firstRender )
     {
@@ -118,6 +121,7 @@
     /// </summary>
     private async Task ConnectToServer()
     {
+        bool success;
         try
         {
             // Communicating with the server needs to be asynchronous so that the UI thread 
@@ -127,20 +131,38 @@
                 _networkController.HandleNetwork(_name, _serverNameOrAddress, _serverPort, _world);
             } ).Start();
             await GameLoop();
+            success = true;
         }
         catch
         {
             // add anything needed here to handle a failure to connect
+            success = false;
+        }
+
+        if (!success)
+        {
             ShowError = true;
             StateHasChanged();
         }
     }
 
+    /// <summary>
+    ///     Disconnects from server and resets world model and controller
+    /// </summary>
     private void DisconnectFromServer()
     {
         _networkController.DisconnectFromServer();
         _networkController = new();
         _world = new();
+    }
+    
+    /// <summary>
+    ///     Sets ShowError to true in order to display message when failing to connect to a server.
+    /// </summary>
+    private void DismissError()
+    {
+        ShowError = false;
+        StateHasChanged();
     }
 
     /// <summary>
@@ -206,8 +228,16 @@
     {
         foreach (Snake snake in world.GetSnakes().Values)
         {
+            // if (snake.join)
+            // {
+            //     lock (_snakeColors)
+            //     {
+            //         string color = $"#{rng.Next(0x1000000):X6}";
+            //         _snakeColors[snake.snake] = color;
+            //     }
+            // }
             await _context.SetLineWidthAsync(10);
-            await _context.SetStrokeStyleAsync(snake.color);
+            await _context.SetStrokeStyleAsync("white");
             List<Point2D> body = snake.body;
             for (int i = 1; i < body.Count; i++)
             {

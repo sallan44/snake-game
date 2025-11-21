@@ -1,7 +1,3 @@
-
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
 namespace GUI.Client.Models;
 
 /// <summary>
@@ -46,12 +42,6 @@ public class Snake
     ///     A bool indicating if the player joined on this frame
     /// </summary>
     public bool join {get; set;}
-    
-    /// <summary>
-    ///     Random color string generated using a Random variable for new snake colors.
-    /// </summary>
-    [JsonIgnore]
-    public string color = $"#{new Random().Next(0x1000000):X6}";
 
     /// <summary>
     ///     Default constructor used for JSON libraries
@@ -66,6 +56,6 @@ public class Snake
     /// <returns> Point2D object that represents the head of this snake. </returns>
     public Point2D GetHead()
     {
-        return body[body.Count-1];
+        return body[^1];
     }
 }

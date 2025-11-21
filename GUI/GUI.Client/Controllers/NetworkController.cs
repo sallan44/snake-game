@@ -9,13 +9,9 @@ namespace GUI.Client.Controllers;
 /// </summary>
 public class NetworkController
 {
-    // Connect to server and print what comes in.
-    // Parse setup info (ID, world size, walls).
-    // Deserialize JSON for snakes and powerups.
-    // Update the model and log the current state.
-    // Once data flow is stable, hook it to the GUI so it draws the model.
-    // Then, add keyboard controls to send movement commands.
-
+    /// <summary>
+    ///     The network connection used to speak with server
+    /// </summary>
     private readonly NetworkConnection network = new();
 
     /// <summary>
@@ -25,7 +21,7 @@ public class NetworkController
     /// <param name="name"></param>
     /// <param name="host">The host for the network to connect to</param>
     /// <param name="port">The prot for the network to connect to</param>
-    /// <param name="world">The world model to update after recieving messages</param>
+    /// <param name="world">The world model to update after receiving messages</param>
     public void HandleNetwork(string name, string host, int port, World world)
     {
 
@@ -90,6 +86,10 @@ public class NetworkController
         }
     }
 
+    /// <summary>
+    ///     Easy way of accessing whether the network connection is connected
+    /// </summary>
+    /// <returns>A bool regarding whether the network connection is connected to the server</returns>
     public bool IsConnected()
     {
         return network.IsConnected;
@@ -134,7 +134,7 @@ public class NetworkController
                 world.ReplacePowerup(powerup);
             }
         }
-        catch (Exception)
+        catch
         {
             
         }
