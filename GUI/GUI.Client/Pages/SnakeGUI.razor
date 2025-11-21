@@ -128,10 +128,10 @@
         await _context.SetStrokeStyleAsync(_color);
         await _context.SetLineWidthAsync(10);
         
-        while(_networkController.IsConnected)
+        while(true)
         {
+            Thread.Sleep(20);
             await Draw();
-            await Task.Delay(20);
         }
     }
 
@@ -140,34 +140,32 @@
     /// </summary>
     private async Task Draw()
     {
-        await _context.BeginBatchAsync();
-        
-        // await _context.SaveAsync();
-        
-        await _context.SetFillStyleAsync("lightblue");
-        await _context.FillRectAsync(0, 0, _world.Width, _world.Height);
-            
-        // clip the view so that objects drawn outside the canvas will not be shown
-        await _context.BeginPathAsync();
-        await _context.RectAsync( 0, 0, 1000, 1000 );
-        await _context.ClipAsync();
-        
-        // Because we are modifying the transformation matrix, we need to save it so we can restore it at the end
-        await _context.SaveAsync();
-            
-        // Center on origin, move to center of view port
-        Point2D head = _world.GetUserSnake().GetHead();
-        await _context.TranslateAsync( 500, 500 );
-        await _context.TranslateAsync( -head.X, -head.Y );
-        
-        // Draw the background:
-        await _context.DrawImageAsync(_backgroundImage, -_world.Width/2, -_world.Height/2, _world.Width, _world.Height);
-
         World copy;
         lock (_world)
         {
             copy = new World(_world);
         }
+        
+        await _context.BeginBatchAsync();
+        
+        // Because we are modifying the transformation matrix, we need to save it so we can restore it at the end
+        await _context.SaveAsync();
+        
+        await _context.SetFillStyleAsync("lightblue");
+        await _context.FillRectAsync(0, 0, copy.Width, copy.Height);
+            
+        // clip the view so that objects drawn outside the canvas will not be shown
+        await _context.BeginPathAsync();
+        await _context.RectAsync( 0, 0, 1000, 1000 );
+        await _context.ClipAsync();
+            
+        // Center on origin, move to center of view port
+        Point2D head = copy.GetUserSnake().GetHead();
+        await _context.TranslateAsync( 500, 500 );
+        await _context.TranslateAsync( -head.X, -head.Y );
+        
+        // Draw the background:
+        await _context.DrawImageAsync(_backgroundImage, -copy.Width/2, -copy.Height/2, copy.Width, copy.Height);
         
         //draw sprites
         await DrawWalls(copy);
@@ -199,9 +197,7 @@
                     await _context.DrawImageAsync(_snakeImage, point.X -25, point.Y - 25, 50, 50);
                     await _context.SetFillStyleAsync("white");
                     await _context.SetFontAsync("20px Arial");
-                    await _context.FillTextAsync(_name, point.X -25, point.Y - 25);
-                    await _context.SetFontAsync("50px Arial");
-                    await _context.FillTextAsync("Score: " + _world.GetUserSnake().score, point.X-100, point.Y - 450);
+                    await _context.FillTextAsync(_name + ": " + world.GetUserSnake().score, point.X -25, point.Y - 25);
                 }
             }
         }
