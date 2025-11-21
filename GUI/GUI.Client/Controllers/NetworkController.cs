@@ -28,9 +28,9 @@ public class NetworkController
     /// <param name="world">The world model to update after recieving messages</param>
     public void HandleNetwork(string name, string host, int port, World world)
     {
-        // network = new NetworkConnection();
-        
-        network.Connect( host, port);
+
+        network.Connect(host, port);
+            
         network.Send(name);
         
         string snakeID = network.ReadLine();

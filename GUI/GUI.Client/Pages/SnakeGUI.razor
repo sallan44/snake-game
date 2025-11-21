@@ -30,6 +30,17 @@
     <BECanvas Width="1000" Height="1000" @ref="_canvasReference"></BECanvas>
 </div>
 
+<div class="table-container">
+    @if (ShowError) 
+    {
+        <div class="centered-card text-center">
+            <span>Failed to connect to Server</span>
+            <br/>
+            <button class="btn btn-danger" @onclick="DismissError">OK</button>
+        </div>
+    }
+</div>
+
 <img @ref="_backgroundImage" src="images/Background.png" style="display: none" alt=""/>
 <img @ref="_powerImage" src="images/fireball.png" style="display: none" alt=""/>
 <img @ref="_snakeImage" src="images/snake.png" style="display: none" alt=""/>
@@ -67,8 +78,14 @@
     ///     The name of the user's snake that is inputted
     /// </summary>
     private string _name = "";
-    
-    
+
+    private bool ShowError;
+
+    private void DismissError()
+    {
+        ShowError = false;
+        StateHasChanged();
+    }
     
 
     protected override async Task OnAfterRenderAsync( bool firstRender )
@@ -114,6 +131,8 @@
         catch
         {
             // add anything needed here to handle a failure to connect
+            ShowError = true;
+            StateHasChanged();
         }
     }
 
