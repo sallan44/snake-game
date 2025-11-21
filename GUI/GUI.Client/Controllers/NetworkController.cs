@@ -19,11 +19,6 @@ public class NetworkController
     private readonly NetworkConnection network = new();
 
     /// <summary>
-    ///     Whether the network connection is connected or not
-    /// </summary>
-    public bool IsConnected { get; private set; }
-
-    /// <summary>
     ///     Runs its own thread to connect and retrieve messages from the server and update world model in
     ///     the process. Also sets the user id of the snake, and world size before retrieving anything.
     /// </summary>
@@ -34,8 +29,7 @@ public class NetworkController
     public void HandleNetwork(string name, string host, int port, World world)
     {
         // network = new NetworkConnection();
-            
-        IsConnected = true;
+        
         network.Connect( host, port);
         network.Send(name);
         
@@ -96,12 +90,17 @@ public class NetworkController
         }
     }
 
+    public bool IsConnected()
+    {
+        return network.IsConnected;
+    }
+
     /// <summary>
     ///     Sets IsConnected to false so that HandleNetwork can safely disconnect from the server as well.
     /// </summary>
     public void DisconnectFromServer()
     {
-        IsConnected = false;
+        network.Disconnect();
     }
     
     /// <summary>
@@ -117,7 +116,14 @@ public class NetworkController
             if (message.StartsWith("{\"snake\":"))
             {
                 Snake? snake = JsonSerializer.Deserialize<Snake>(message);
-                world.ReplaceSnake(snake);
+                // string color = world.GetSnakeColor(snake.snake);
+                // snake.color = color;
+                if (snake.dc)
+                {
+                    world.RemoveSnake(snake);
+                }
+                else world.ReplaceSnake(snake);
+                //make sure to remove snakes for world, also color issue
             } else if (message.StartsWith("{\"wall\":"))
             {
                 Wall? wall = JsonSerializer.Deserialize<Wall>(message);

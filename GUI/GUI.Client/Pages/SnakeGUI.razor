@@ -12,13 +12,13 @@
 <div id="ConnectionInputs">
     <div class="input-row">
         <label for="url"> Server Address: </label>
-        <input id="url" disabled="@_networkController.IsConnected" type="text" @bind="_serverNameOrAddress" />
+        <input id="url" disabled="@_networkController.IsConnected()" type="text" @bind="_serverNameOrAddress" />
         <label for="url"> Port: </label>
-        <input id="port" disabled="@_networkController.IsConnected" type="number" @bind="_serverPort" class="port" />
-        <label>Name</label><input id="name" disabled="@_networkController.IsConnected" type="text" @bind="_name" />
-        @if ( _networkController.IsConnected )
+        <input id="port" disabled="@_networkController.IsConnected()" type="number" @bind="_serverPort" class="port" />
+        <label>Name</label><input id="name" disabled="@_networkController.IsConnected()" type="text" @bind="_name" />
+        @if ( _networkController.IsConnected() )
         {
-            <button class="btn btn-primary" @onclick="_networkController.DisconnectFromServer">Disconnect</button>
+            <button class="btn btn-primary" @onclick="DisconnectFromServer">Disconnect</button>
         }
         else
         {
@@ -56,22 +56,20 @@
     /// <summary>
     ///     The network controller object that connects the model and view
     /// </summary>
-    private readonly NetworkController _networkController = new();
+    private NetworkController _networkController = new();
 
     /// <summary>
     ///     The main world model the game will reference
     /// </summary>
-    private readonly World _world = new();
+    private World _world = new();
 
     /// <summary>
     ///     The name of the user's snake that is inputted
     /// </summary>
     private string _name = "";
     
-    /// <summary>
-    ///     Random color string generated using a Random variable for new snake colors.
-    /// </summary>
-    private readonly string _color = $"#{new Random().Next(0x1000000):X6}";
+    
+    
 
     protected override async Task OnAfterRenderAsync( bool firstRender )
     {
@@ -90,7 +88,7 @@
     [JSInvokable]
     public void HandleKeyPress( string key )
     {
-        if (_networkController.IsConnected)
+        if (_networkController.IsConnected())
         {
             _networkController.HandleUserInput(key);
         }
@@ -117,7 +115,13 @@
         {
             // add anything needed here to handle a failure to connect
         }
+    }
 
+    private void DisconnectFromServer()
+    {
+        _networkController.DisconnectFromServer();
+        _networkController = new();
+        _world = new();
     }
 
     /// <summary>
@@ -125,8 +129,7 @@
     /// </summary>
     private async Task GameLoop()
     {
-        await _context.SetStrokeStyleAsync(_color);
-        await _context.SetLineWidthAsync(10);
+        
         
         while(true)
         {
@@ -184,6 +187,8 @@
     {
         foreach (Snake snake in world.GetSnakes().Values)
         {
+            await _context.SetLineWidthAsync(10);
+            await _context.SetStrokeStyleAsync(snake.color);
             List<Point2D> body = snake.body;
             for (int i = 1; i < body.Count; i++)
             {
@@ -197,7 +202,7 @@
                     await _context.DrawImageAsync(_snakeImage, point.X -25, point.Y - 25, 50, 50);
                     await _context.SetFillStyleAsync("white");
                     await _context.SetFontAsync("20px Arial");
-                    await _context.FillTextAsync(_name + ": " + world.GetUserSnake().score, point.X -25, point.Y - 25);
+                    await _context.FillTextAsync(snake.name + ": " + snake.score, point.X -25, point.Y - 25);
                 }
             }
         }

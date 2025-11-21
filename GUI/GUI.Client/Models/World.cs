@@ -146,4 +146,9 @@ public class World
     {
         return snakes[UserId];
     }
+
+    public string GetSnakeColor(int id)
+    {
+        return snakes[id].color;
+    }
 }
