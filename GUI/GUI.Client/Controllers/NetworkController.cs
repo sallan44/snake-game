@@ -29,6 +29,7 @@ public class NetworkController
         try
         {
             network.Connect(host, port);
+            //update start time here
         }
         catch
         {
@@ -107,6 +108,7 @@ public class NetworkController
     /// </summary>
     public void DisconnectFromServer()
     {
+        //update leave time here
         network.Disconnect();
     }
     
@@ -122,6 +124,7 @@ public class NetworkController
         {
             if (message.StartsWith("{\"snake\":"))
             {
+                //update max score, adding new snake (join), leave time (dc) all right here
                 Snake? snake = JsonSerializer.Deserialize<Snake>(message);
                 if (snake.dc)
                 {

@@ -9,6 +9,7 @@
 
 
   <ItemGroup>
+    <PackageReference Include="MySql.Data" Version="9.5.0" />
     <ProjectReference Include="..\GUI.Client\GUI.Client.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="8.0.8" />
   </ItemGroup>

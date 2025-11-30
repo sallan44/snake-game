@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace GUI.Client.Models;
 
 /// <summary>
@@ -42,6 +44,12 @@ public class Snake
     ///     A bool indicating if the player joined on this frame
     /// </summary>
     public bool join {get; set;}
+    
+    /// <summary>
+    ///     The max score of the snake. Updated in the model if new score is obtained.
+    /// </summary>
+    [JsonIgnore]
+    public int maxScore {get; set;}
 
     /// <summary>
     ///     Default constructor used for JSON libraries
