@@ -134,8 +134,8 @@ else
             // can continue drawing.
             new Thread( () =>
             {
-                _networkController.HandleNetwork(_name, _serverNameOrAddress, _serverPort, _world);
-                ShowError = true;
+                if (_networkController.HandleNetwork(_name, _serverNameOrAddress, _serverPort, _world))
+                    ShowError = true;
             } ).Start();
             await GameLoop();
         }
@@ -184,11 +184,11 @@ else
         World copy;
         lock (_world)
         {
-            copy = new World(_world);
+            // if (_world.GetSnakes().Count > 0)
+                copy = new World(_world);
+            // else 
+            //     return;
         }
-
-        // if (copy.GetSnakes().Count == 0)
-        //     return;
         
         await _context.BeginBatchAsync();
         

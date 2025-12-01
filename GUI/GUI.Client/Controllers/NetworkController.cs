@@ -33,19 +33,19 @@ public class NetworkController
     /// <param name="port">The prot for the network to connect to</param>
     /// <param name="world">The world model to update after receiving messages</param>
     /// /// <param name="showError">A bool regarding gto show a connection error on the GUI</param>
-    public void HandleNetwork(string name, string host, int port, World world)
+    public bool HandleNetwork(string name, string host, int port, World world)
     {
 
         try
         {
             network.Connect(host, port);
             string command =
-                "INSERT INTO Games (Start, End) VALUES (DateTime.Now.ToString( \"yyyy-MM-dd H:mm:ss\" ), Null)";
+                "INSERT INTO Games (Start, End) VALUES (@date, Null);";
             SendSQLCommand(command);
         }
         catch
         {
-            return;
+            return true;
         }
             
         network.Send(name);
@@ -74,9 +74,12 @@ public class NetworkController
             catch (Exception)
             {
                 // add anything needed here to handle a disconnection from the server
+                network.Disconnect();
+                return false;
             }
         }
         network.Disconnect();
+        return false;
     }
     
     /// <summary>
@@ -120,8 +123,9 @@ public class NetworkController
     /// </summary>
     public void DisconnectFromServer()
     {
-        //update leave time here
         network.Disconnect();
+        string command = "update Games set `End` = @date where `ID` = last_insert_id();";
+        SendSQLCommand(command);
     }
     
     /// <summary>
@@ -141,28 +145,25 @@ public class NetworkController
                 if (snake.join)
                 {
                     string command =
-                        "INSERT INTO Players (Game ID, Player ID, Player Name, Max Score, Enter Time, Leave Time) VALUES (select last_last_id(), snake.snake, snake.name, 0, DateTime.Now.ToString( \"yyyy-MM-dd H:mm:ss\" ), Null";
+                        "INSERT INTO Players (`Game ID`, `Player ID`, `Player Name`, `Max Score`, `Enter Time`, `Leave Time`) VALUES (last_insert_id()," + snake.snake + ", '" + snake.name +"', 0, @date, Null);";
                     SendSQLCommand(command);
                 }
                 if (snake.dc)
                 {
-                    string command = 
-                        "update <Players> set Leave Time = DateTime.Now.ToString( \"yyyy-MM-dd H:mm:ss\" ) where Game ID = select last_last_id() Player ID = snake.snake";
-                    SendSQLCommand(command);
+                    // string command = 
+                    //     "update Players set `Leave Time` = @date where `Game ID` = last_insert_id(), `Player ID` = " + snake.snake + ";";
+                    // SendSQLCommand(command);
                     world.RemoveSnake(snake);
                 }
                 else
                 {
-                    if (world.ReplaceSnake(snake))
-                    {
-                        string command =
-                            "update <Players> set Max Score = snake.maxScore where Game ID = select last_last_id() Player ID = snake.snake";
-                        SendSQLCommand(command);
-                    }
+                    world.ReplaceSnake(snake);
+                    // {
+                    //     // string command =
+                    //     //     "update Players set `Max Score` = @snake.maxScore where `Game ID` = select last_insert_id() and `Player ID` = @snake.snake;";
+                    //     // SendSQLCommand(command);
+                    // }
                 }
-
-
-
             } else if (message.StartsWith("{\"wall\":"))
             {
                 Wall? wall = JsonSerializer.Deserialize<Wall>(message);
@@ -194,6 +195,8 @@ public class NetworkController
                 
                 MySqlCommand command = conn.CreateCommand();
                 command.CommandText = action;
+                command.Parameters.AddWithValue("@date", DateTime.Now.ToString( "yyyy-MM-dd H:mm:ss"));
+                command.ExecuteNonQuery();
             }
             catch
             {

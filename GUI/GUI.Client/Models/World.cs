@@ -84,22 +84,29 @@ public class World
     }
 
    /// <summary>
-   ///  Adds given snake to dictionary holding all snakes for model to keep track of
+   ///  Adds given snake to dictionary holding all snakes for model to keep track of. Also updates max score
+   ///  if necessary for the score database.
    /// </summary>
    /// <param name="snake">The given snake to add</param>
    /// <returns>The snake that now has updated values</returns>
-    public bool ReplaceSnake(Snake snake)
+    public void ReplaceSnake(Snake snake)
     {
-        Snake current = snakes[snake.snake];
-        if (snake.score > current.maxScore)
-        {
-            snake.maxScore = snake.score;
-            snakes[snake.snake] = snake;
-            return true;
-        }
-        snake.maxScore = current.maxScore;
+        // if (snakes.Count == 0)
+        // {
+        //     snakes.Add(snake.snake, snake);
+        // }
+        //
+        // Snake current = snakes[snake.snake];
+        // if (snake.score > current.maxScore)
+        // {
+        //     snake.maxScore = snake.score;
+        //     snakes[snake.snake] = snake;
+        //     return true;
+        // }
+        // snake.maxScore = current.maxScore;
+        // snakes[snake.snake] = snake;
+        // return false;
         snakes[snake.snake] = snake;
-        return false;
     }
 
     /// <summary>
