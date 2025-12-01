@@ -83,13 +83,23 @@ public class World
         return powerups;
     }
 
-    /// <summary>
-    ///     Adds given snake to dictionary holding all snakes for model to keep track of
-    /// </summary>
-    /// <param name="snake">The given snake to add</param>
-    public void ReplaceSnake(Snake snake)
+   /// <summary>
+   ///  Adds given snake to dictionary holding all snakes for model to keep track of
+   /// </summary>
+   /// <param name="snake">The given snake to add</param>
+   /// <returns>The snake that now has updated values</returns>
+    public bool ReplaceSnake(Snake snake)
     {
+        Snake current = snakes[snake.snake];
+        if (snake.score > current.maxScore)
+        {
+            snake.maxScore = snake.score;
+            snakes[snake.snake] = snake;
+            return true;
+        }
+        snake.maxScore = current.maxScore;
         snakes[snake.snake] = snake;
+        return false;
     }
 
     /// <summary>

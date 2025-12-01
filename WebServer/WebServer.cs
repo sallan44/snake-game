@@ -12,25 +12,8 @@ public class WebServer
                                             "database=u1449445;" +
                                             "uid=u1449445;" +
                                             "password=DBPassword44";
-
-
-    /// <summary>
-    ///  Test several connections and print the output to the console
-    /// </summary>
-    public static void Main()
-    {
-        AllPatrons();
-        Console.WriteLine();
-
-        AllPhones();
-        Console.WriteLine();
-
-        PatronsPhones();
-        Console.ReadLine();
-    }
-
-
-    private static void AllPatrons()
+    
+    public static void StartGame()
     {
         // Connect to the DB
         using (MySqlConnection conn = new MySqlConnection(ConnectionString))
@@ -42,16 +25,7 @@ public class WebServer
 
                 // Create a command
                 MySqlCommand command = conn.CreateCommand();
-                command.CommandText = "select CardNum, Name from Patrons";
-
-                // Execute the command and cycle through the DataReader object
-                using (MySqlDataReader reader = command.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        Console.WriteLine(reader["CardNum"] + " " + reader["Name"]);
-                    }
-                }
+                command.CommandText = "INSERT INTO Games (Start, End) VALUES (DateTime.Now.ToString( \"yyyy-MM-dd H:mm:ss\" ), Null)";
             }
             catch (Exception e)
             {
@@ -61,65 +35,25 @@ public class WebServer
     }
 
 
-    private static void AllPhones()
+    public static void AddSnake()
     {
-        // Connect to the DB
-        using (MySqlConnection conn = new MySqlConnection(ConnectionString))
-        {
-            try
-            {
-                // Open a connection
-                conn.Open();
-
-                // Create a command
-                MySqlCommand command = conn.CreateCommand();
-                command.CommandText = "select CardNum, Phone from Phones";
-
-                // Execute the command and cycle through the DataReader object
-                using (MySqlDataReader reader = command.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        Console.WriteLine(reader["CardNum"] + " " + reader["Phone"]);
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e.Message);
-            }
-        }
+        string s = "INSERT INTO Players (Game ID, Player ID, Player Name, Max Score, Enter Time, Leave Time) VALUES ()";
     }
 
 
-    private static void PatronsPhones()
+    public static void UpdateMaxScore()
     {
-        // Connect to the DB
-        using (MySqlConnection conn = new MySqlConnection(ConnectionString))
-        {
-            try
-            {
-                // Open a connection
-                conn.Open();
+        string s = "update <Players> set Max Score = () where Game ID = () Player ID = ()";
+    }
 
-                // Create a command
-                MySqlCommand command = conn.CreateCommand();
-                command.CommandText = "select Name, Phone from Patrons join Phones on Patrons.CardNum = Phones.CardNum";
+    public void LeaveGame()
+    {
+        string s = "update <Players> set Leave Time = () where Game ID = () Player ID = ()";
+    }
 
-                // Execute the command and cycle through the DataReader object
-                using (MySqlDataReader reader = command.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        Console.WriteLine(reader["Name"] + " " + reader["Phone"]);
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e.Message);
-            }
-        }
+    public void EndGame()
+    {
+        string s = "update <Games> set Max End = DateTime.Now.ToString( \"yyyy-MM-dd H:mm:ss\" ) where Game ID = ()";
     }
     
 }

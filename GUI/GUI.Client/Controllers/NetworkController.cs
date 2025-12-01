@@ -1,5 +1,6 @@
 using System.Text.Json;
 using GUI.Client.Models;
+using MySql.Data.MySqlClient;
 
 namespace GUI.Client.Controllers;
 
@@ -9,6 +10,15 @@ namespace GUI.Client.Controllers;
 /// </summary>
 public class NetworkController
 {
+    /// <summary>
+    /// The connection string.
+    /// Your uID login name serves as both your database name and your uid
+    /// </summary>
+    private const string ConnectionString = "server=atr.eng.utah.edu;" +
+                                            "database=u1449445;" +
+                                            "uid=u1449445;" +
+                                            "password=DBPassword44";
+    
     /// <summary>
     ///     The network connection used to speak with server
     /// </summary>
@@ -29,7 +39,9 @@ public class NetworkController
         try
         {
             network.Connect(host, port);
-            //update start time here
+            string command =
+                "INSERT INTO Games (Start, End) VALUES (DateTime.Now.ToString( \"yyyy-MM-dd H:mm:ss\" ), Null)";
+            SendSQLCommand(command);
         }
         catch
         {
@@ -126,12 +138,31 @@ public class NetworkController
             {
                 //update max score, adding new snake (join), leave time (dc) all right here
                 Snake? snake = JsonSerializer.Deserialize<Snake>(message);
+                if (snake.join)
+                {
+                    string command =
+                        "INSERT INTO Players (Game ID, Player ID, Player Name, Max Score, Enter Time, Leave Time) VALUES (select last_last_id(), snake.snake, snake.name, 0, DateTime.Now.ToString( \"yyyy-MM-dd H:mm:ss\" ), Null";
+                    SendSQLCommand(command);
+                }
                 if (snake.dc)
                 {
+                    string command = 
+                        "update <Players> set Leave Time = DateTime.Now.ToString( \"yyyy-MM-dd H:mm:ss\" ) where Game ID = select last_last_id() Player ID = snake.snake";
+                    SendSQLCommand(command);
                     world.RemoveSnake(snake);
                 }
-                else 
-                    world.ReplaceSnake(snake);
+                else
+                {
+                    if (world.ReplaceSnake(snake))
+                    {
+                        string command =
+                            "update <Players> set Max Score = snake.maxScore where Game ID = select last_last_id() Player ID = snake.snake";
+                        SendSQLCommand(command);
+                    }
+                }
+
+
+
             } else if (message.StartsWith("{\"wall\":"))
             {
                 Wall? wall = JsonSerializer.Deserialize<Wall>(message);
@@ -147,5 +178,27 @@ public class NetworkController
             
         }
 
+    }
+    
+    /// <summary>
+    ///     Helper method used for sending SQL commands swiftly without reusing code.
+    /// </summary>
+    /// <param name="action">Specific string to send to MYSQL database</param>
+    private static void SendSQLCommand(string action)
+    {
+        using (MySqlConnection conn = new MySqlConnection(ConnectionString))
+        {
+            try
+            {
+                conn.Open();
+                
+                MySqlCommand command = conn.CreateCommand();
+                command.CommandText = action;
+            }
+            catch
+            {
+                
+            }
+        }
     }
 }
