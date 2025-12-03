@@ -21,14 +21,12 @@ public static class WebServer
     private const string httpBadHeader = "HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n";
     static void Main()
     {
-        // PS8: Listens for connections on port 80, runs a delegate when connectedServer.
         Server.StartServer(HandleHttpConnection, 80);
         Console.Read();
     }
     private static void HandleHttpConnection(NetworkConnection client)
     {
         string message = client.ReadLine();
-        Console.WriteLine(message);
         if (message.Contains("GET / "))
         {
             string response = httpOkHeader;
