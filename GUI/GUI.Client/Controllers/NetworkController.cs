@@ -66,18 +66,13 @@ public class NetworkController
                 {
                     UpdateWorld(message, world);
                 }
-                        
-                // Since we are changing the UI from another thread, we need to 
-                // use the dispatcher for StateHasChanged
+                
             }
             catch (Exception)
             {
-                // add anything needed here to handle a disconnection from the server
-                // network.Disconnect();
                 return false;
             }
         }
-        // network.Disconnect();
         return false;
     }
     
@@ -123,9 +118,13 @@ public class NetworkController
     public void DisconnectFromServer()
     {
         network.Disconnect();
-        string command = 
+        string command1 = 
             "update Games set `End` = @date where `ID` = last_insert_id();";
-        SendSQLCommand(command);
+        SendSQLCommand(command1);
+        
+        string command2 = 
+            "update Players set `Leave Time` = '2025-12-03 16:24:07' where `Game ID` = last_insert_id() AND `Leave Time` IS NULL;";
+        SendSQLCommand(command2);
     }
     
     /// <summary>

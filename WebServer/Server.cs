@@ -5,8 +5,9 @@
 
 using System.Net;
 using System.Net.Sockets;
+using GUI.Client.Controllers;
 
-namespace GUI.Client.Controllers;
+namespace WebServer;
 
 /// <summary>
 ///   Represents a server task that waits for connections on a given

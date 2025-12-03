@@ -19,6 +19,10 @@ public static class WebServer
                                         "charset=UTF-8\r\n\r\n" +
                                         "Content-Length: 89";
     private const string httpBadHeader = "HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n";
+    
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    [System.Runtime.Versioning.SupportedOSPlatform("linux")]
+    [System.Runtime.Versioning.SupportedOSPlatform("macos")]
     static void Main()
     {
         Server.StartServer(HandleHttpConnection, 80);
@@ -55,8 +59,8 @@ public static class WebServer
                 {
                     conn.Open();
                     MySqlCommand command = conn.CreateCommand();
-                    MySqlDataReader reader = command.ExecuteReader();
                     command.CommandText = "Select * from Games";
+                    MySqlDataReader reader = command.ExecuteReader();
                     command.ExecuteNonQuery();
                     while (reader.Read())
                     {
@@ -103,8 +107,8 @@ public static class WebServer
                 {
                     conn.Open();
                     MySqlCommand command = conn.CreateCommand();
-                    MySqlDataReader reader = command.ExecuteReader();
                     command.CommandText = "Select * from Players where `Game ID` = {};";
+                    MySqlDataReader reader = command.ExecuteReader();
                     //need a way to access game id clicked
                     command.ExecuteNonQuery();
                     while (reader.Read())

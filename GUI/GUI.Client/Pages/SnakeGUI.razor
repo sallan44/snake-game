@@ -160,10 +160,10 @@ else
     /// </summary>
     private void DisconnectFromServer()
     {
-        string command = 
-            "update Players set `Leave Time` = @date where `Game ID` = last_insert_id() and `Player ID` = " +_world.GetUserSnake().snake +";";
+        // string command = 
+        //     "update Players set `Leave Time` = @date where `Game ID` = last_insert_id() and `Player ID` = " +_world.GetUserSnake().snake +";";
         _networkController.DisconnectFromServer();
-        NetworkController.SendSQLCommand(command);
+        // NetworkController.SendSQLCommand(command);
         _networkController = new();
         _world = new();
     }
