@@ -155,7 +155,7 @@ public class NetworkController
                 {
                     //remove AI clients (doesn't work yet)
                     string command1 = 
-                        "update Players set `Leave Time` = @date where `Game ID` = last_insert_id(), `Player ID` = " + snake.snake + ";";
+                        "update Players set `Leave Time` = @date where `Game ID` = last_insert_id() AND `Player ID` = " + snake.snake + ";";
                     SendSQLCommand(command1);
                     world.RemoveSnake(snake);
                     if (world.GetSnakes().Count == 0)
