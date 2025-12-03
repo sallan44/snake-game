@@ -169,9 +169,9 @@ public class NetworkController
                 {
                     world.ReplaceSnake(snake);
                     //max score here most likely
-                    // string command =
-                    //     "update Players set `Max Score` = " + snake.maxScore + "where `Game ID` = select last_insert_id() and `Player ID` = " + snake.snake +";";
-                    // SendSQLCommand(command);
+                    string command =
+                        "update Players set `Max Score` = " + snake.maxScore + " where `Game ID` = last_insert_id() AND `Player ID` = " + snake.snake +";";
+                    SendSQLCommand(command);
                 }
             } else if (message.StartsWith("{\"wall\":"))
             {
