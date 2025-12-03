@@ -32,7 +32,6 @@ public class NetworkController
     /// <param name="host">The host for the network to connect to</param>
     /// <param name="port">The prot for the network to connect to</param>
     /// <param name="world">The world model to update after receiving messages</param>
-    /// /// <param name="showError">A bool regarding gto show a connection error on the GUI</param>
     public bool HandleNetwork(string name, string host, int port, World world)
     {
 
