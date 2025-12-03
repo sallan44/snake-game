@@ -153,25 +153,14 @@ public class NetworkController
                 }
                 if (snake.dc)
                 {
-                    //remove AI clients (doesn't work yet)
                     string command1 = 
                         "update Players set `Leave Time` = @date where `Game ID` = last_insert_id() AND `Player ID` = " + snake.snake + ";";
                     SendSQLCommand(command1);
                     world.RemoveSnake(snake);
-                    if (world.GetSnakes().Count == 0)
-                    {
-                        string command2 =
-                            "update Games set `End` = @date where `ID` = last_insert_id();";
-                        SendSQLCommand(command2);
-                    }
                 }
                 else
                 {
                     world.ReplaceSnake(snake);
-                    //max score here most likely
-                    string command =
-                        "update Players set `Max Score` = " + snake.maxScore + " where `Game ID` = last_insert_id() AND `Player ID` = " + snake.snake +";";
-                    SendSQLCommand(command);
                 }
             } else if (message.StartsWith("{\"wall\":"))
             {
@@ -194,7 +183,7 @@ public class NetworkController
     ///     Helper method used for sending SQL commands swiftly without reusing code.
     /// </summary>
     /// <param name="action">Specific string to send to MYSQL database</param>
-    public void SendSQLCommand(string action)
+    public static void SendSQLCommand(string action)
     {
         using (MySqlConnection conn = new MySqlConnection(ConnectionString))
         {

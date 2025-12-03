@@ -1,3 +1,5 @@
+using GUI.Client.Controllers;
+
 namespace GUI.Client.Models;
 
 /// <summary>
@@ -94,9 +96,17 @@ public class World
         if (snakes.ContainsKey(snake.snake))
         {
             Snake previousSnake = snakes[snake.snake];
-            if (snake.score > previousSnake.maxScore) snake.maxScore = snake.score;
+            if (snake.score > previousSnake.maxScore)
+            {
+                snake.maxScore = snake.score;
+                string command =
+                    "update Players set `Max Score` = " + snake.maxScore +
+                    " where `Game ID` = last_insert_id() AND `Player ID` = " + snake.snake + ";";
+                NetworkController.SendSQLCommand(command);
+            }
             else snake.maxScore = previousSnake.maxScore;
         }
+
         snakes[snake.snake] = snake;
     }
 
