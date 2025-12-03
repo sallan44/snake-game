@@ -123,12 +123,9 @@ public class NetworkController
     public void DisconnectFromServer()
     {
         network.Disconnect();
-        //don't know if this should leave game or end it
-        // string command = 
-        //     "update Games set `End` = @date where `ID` = last_insert_id();";
-        // string command = 
-        //     "update Players set `Leave Time` = @date where `Game ID` = last_insert_id() and `Player ID` = " + ";";
-        // SendSQLCommand(command);
+        string command = 
+            "update Games set `End` = @date where `ID` = last_insert_id();";
+        SendSQLCommand(command);
     }
     
     /// <summary>
