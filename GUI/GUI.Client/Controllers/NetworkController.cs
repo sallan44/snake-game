@@ -40,7 +40,7 @@ public class NetworkController
         {
             network.Connect(host, port);
             string command =
-                "INSERT INTO Games (Start, End) VALUES (@date, Null);";
+                "INSERT INTO Games (`Start`, `End`) VALUES (@date, Null);";
             SendSQLCommand(command);
         }
         catch
@@ -74,11 +74,11 @@ public class NetworkController
             catch (Exception)
             {
                 // add anything needed here to handle a disconnection from the server
-                network.Disconnect();
+                // network.Disconnect();
                 return false;
             }
         }
-        network.Disconnect();
+        // network.Disconnect();
         return false;
     }
     
@@ -124,8 +124,12 @@ public class NetworkController
     public void DisconnectFromServer()
     {
         network.Disconnect();
-        string command = "update Games set `End` = @date where `ID` = last_insert_id();";
-        SendSQLCommand(command);
+        //don't know if this should leave game or end it
+        // string command = 
+        //     "update Games set `End` = @date where `ID` = last_insert_id();";
+        // string command = 
+        //     "update Players set `Leave Time` = @date where `Game ID` = last_insert_id() and `Player ID` = " + ";";
+        // SendSQLCommand(command);
     }
     
     /// <summary>
@@ -145,24 +149,30 @@ public class NetworkController
                 if (snake.join)
                 {
                     string command =
-                        "INSERT INTO Players (`Game ID`, `Player ID`, `Player Name`, `Max Score`, `Enter Time`, `Leave Time`) VALUES (last_insert_id()," + snake.snake + ", '" + snake.name +"', 0, @date, Null);";
+                        "INSERT INTO Players (`Game ID`, `Player ID`, `Player Name`, `Max Score`, `Enter Time`, `Leave Time`) VALUES (last_insert_id(), " + snake.snake + ", '" + snake.name +"', 0, @date, Null);";
                     SendSQLCommand(command);
                 }
                 if (snake.dc)
                 {
-                    // string command = 
-                    //     "update Players set `Leave Time` = @date where `Game ID` = last_insert_id(), `Player ID` = " + snake.snake + ";";
-                    // SendSQLCommand(command);
+                    //remove AI clients (doesn't work yet)
+                    string command1 = 
+                        "update Players set `Leave Time` = @date where `Game ID` = last_insert_id(), `Player ID` = " + snake.snake + ";";
+                    SendSQLCommand(command1);
                     world.RemoveSnake(snake);
+                    if (world.GetSnakes().Count == 0)
+                    {
+                        string command2 =
+                            "update Games set `End` = @date where `ID` = last_insert_id();";
+                        SendSQLCommand(command2);
+                    }
                 }
                 else
                 {
                     world.ReplaceSnake(snake);
-                    // {
-                    //     // string command =
-                    //     //     "update Players set `Max Score` = @snake.maxScore where `Game ID` = select last_insert_id() and `Player ID` = @snake.snake;";
-                    //     // SendSQLCommand(command);
-                    // }
+                    //max score here most likely
+                    // string command =
+                    //     "update Players set `Max Score` = " + snake.maxScore + "where `Game ID` = select last_insert_id() and `Player ID` = " + snake.snake +";";
+                    // SendSQLCommand(command);
                 }
             } else if (message.StartsWith("{\"wall\":"))
             {
@@ -185,7 +195,7 @@ public class NetworkController
     ///     Helper method used for sending SQL commands swiftly without reusing code.
     /// </summary>
     /// <param name="action">Specific string to send to MYSQL database</param>
-    private static void SendSQLCommand(string action)
+    public void SendSQLCommand(string action)
     {
         using (MySqlConnection conn = new MySqlConnection(ConnectionString))
         {

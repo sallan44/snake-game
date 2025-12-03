@@ -89,6 +89,11 @@ else
     private bool ShowError;
 
     /// <summary>
+    ///     A bool regarding if the game loop is currently running
+    /// </summary>
+    private bool loopRunning;
+
+    /// <summary>
     ///     A dictionary to hold all the snakes colors
     /// </summary>
     private Dictionary<int, string> _snakeColors = new();
@@ -132,12 +137,17 @@ else
         {
             // Communicating with the server needs to be asynchronous so that the UI thread 
             // can continue drawing.
-            new Thread( () =>
+            new Thread(() =>
             {
                 if (_networkController.HandleNetwork(_name, _serverNameOrAddress, _serverPort, _world))
                     ShowError = true;
-            } ).Start();
-            await GameLoop();
+            }).Start();
+
+            if (!loopRunning)
+            {
+                await GameLoop();
+                loopRunning = true;
+            }
         }
         catch
         {
@@ -150,7 +160,10 @@ else
     /// </summary>
     private void DisconnectFromServer()
     {
+        string command = 
+            "update Players set `Leave Time` = @date where `Game ID` = last_insert_id() and `Player ID` = " +_world.GetUserSnake().snake +";";
         _networkController.DisconnectFromServer();
+        _networkController.SendSQLCommand(command);
         _networkController = new();
         _world = new();
     }
@@ -171,8 +184,12 @@ else
     { 
         while(true)
         {
-            Thread.Sleep(20);
-            await Draw();
+            if (_networkController.IsConnected())
+            {
+                Thread.Sleep(20);
+                await Draw();
+            }
+            
         }
     }
 
@@ -184,10 +201,10 @@ else
         World copy;
         lock (_world)
         {
-            // if (_world.GetSnakes().Count > 0)
+            if (_world.GetSnakes().Count > 0)
                 copy = new World(_world);
-            // else 
-            //     return;
+            else 
+                 return;
         }
         
         await _context.BeginBatchAsync();
@@ -230,7 +247,7 @@ else
         foreach (Snake snake in world.GetSnakes().Values)
         {
             await _context.SetLineWidthAsync(10);
-            if (snake.join)
+            if (!_snakeColors.ContainsKey(snake.snake))
             {
                 string color = possibleColors[snake.snake % 8];
                 _snakeColors[snake.snake] = color;
