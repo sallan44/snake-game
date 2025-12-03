@@ -91,6 +91,12 @@ public class World
    /// <returns>The snake that now has updated values</returns>
     public void ReplaceSnake(Snake snake)
     {
+        if (snakes.ContainsKey(snake.snake))
+        {
+            Snake previousSnake = snakes[snake.snake];
+            if (snake.score > previousSnake.maxScore) snake.maxScore = snake.score;
+            else snake.maxScore = previousSnake.maxScore;
+        }
         snakes[snake.snake] = snake;
     }
 
