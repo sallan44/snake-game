@@ -12,22 +12,24 @@ public static class WebServer
                                             "database=u1449445;" +
                                             "uid=u1449445;" +
                                             "password=DBPassword44";
-    
+
     private const string httpOkHeader = "HTTP/1.1 200 OK\r\n" +
                                         "Connection: close\r\n" +
                                         "Content-Type: text/html; " +
-                                        "charset=UTF-8\r\n\r\n" +
-                                        "Content-Length: 89";
+                                        "charset=UTF-8\r\n\r\n";
+    
     private const string httpBadHeader = "HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n";
     
-    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-    [System.Runtime.Versioning.SupportedOSPlatform("linux")]
-    [System.Runtime.Versioning.SupportedOSPlatform("macos")]
     static void Main()
     {
         Server.StartServer(HandleHttpConnection, 80);
         Console.Read();
     }
+    /// <summary>
+    ///     Sends html to server to display on browser depending on which hyperlink is clicked. Gathers
+    ///     input from database for rendering.
+    /// </summary>
+    /// <param name="client">The network connection being used to communicate with the socket</param>
     private static void HandleHttpConnection(NetworkConnection client)
     {
         string message = client.ReadLine();
@@ -41,7 +43,7 @@ public static class WebServer
             client.Send(response);
             client.Disconnect();
         }
-        else if (message.Contains("GET /games "))
+        else if (message.StartsWith("GET /games ") && !message.Contains("?"))
         {
             string response = httpOkHeader;
             response += "<html>\n  " +
@@ -78,15 +80,17 @@ public static class WebServer
                           "     </table>\n" +
                           "</html>";    
             client.Send(response); 
-            //may not need this because of content length (89)
             client.Disconnect();
         }
-        else if (message.Contains("GET /games?gid={}"))
-            //need a way to access game id clicked
+        else if (message.StartsWith("GET /games?gid="))
         {
+            string gidPart = message.Split(' ')[1];
+            string gidString = gidPart.Replace("/games?gid=", "");
+            int gid = int.Parse(gidString);
+            
             string response = httpOkHeader;
             response += "<html>\n  " +
-                        "   <h3>Stats for Game 9</h3>\n  " +
+                        $"   <h3>Stats for Game {gid} </h3>\n  " +
                         "      <table border=\"1\">\n    " +
                             "      <thead>\n      " +
                             "           <tr>\n        " +
@@ -105,9 +109,8 @@ public static class WebServer
                 {
                     conn.Open();
                     MySqlCommand command = conn.CreateCommand();
-                    command.CommandText = "Select * from Players where `Game ID` = {};";
+                    command.CommandText = "Select * from Players where `Game ID` = " + gid + ";";
                     MySqlDataReader reader = command.ExecuteReader();
-                    //need a way to access game id clicked
                     while (reader.Read())
                     {
                         response += "<tr>\n        " +
@@ -128,7 +131,6 @@ public static class WebServer
                         "       </table>\n" +
                         "   </html>";
             client.Send(response); 
-            //may not need this because of content length (89)
             client.Disconnect();
         }
         else

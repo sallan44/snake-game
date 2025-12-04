@@ -24,7 +24,7 @@ public static class Server
     ///   Handler for what the user wants to do when a connection is made.
     ///   This should be run asynchronously via a new thread.
     /// </param>
-    /// <param name="port"> The port (e.g., 11000) to listen on. </param>
+    /// <param name="port"> The port (e.g., 80) to listen on. </param>
     public static void StartServer( Action<NetworkConnection> handleConnect, int port )
     {
         TcpListener listener = new TcpListener(IPAddress.Any, port);
