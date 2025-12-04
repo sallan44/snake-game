@@ -132,7 +132,8 @@ public sealed class NetworkConnection : IDisposable
                     throw new InvalidOperationException("ReadLine Failed");
                 }
                 
-                string message = _reader.ReadLine() ?? throw new IOException("ReadLine Failed");
+                //string message = _reader.ReadLine() ?? throw new IOException("ReadLine Failed");
+                string message = _reader.ReadLine() ?? string.Empty;
                 return message;
         }
         throw new IOException("Network disconnected: can't readline");

@@ -61,7 +61,6 @@ public static class WebServer
                     MySqlCommand command = conn.CreateCommand();
                     command.CommandText = "Select * from Games";
                     MySqlDataReader reader = command.ExecuteReader();
-                    command.ExecuteNonQuery();
                     while (reader.Read())
                     {
                         response += "<tr>\n            " +
@@ -73,7 +72,6 @@ public static class WebServer
                 }
                 catch
                 {
-                    
                 }
             }
             response +=   "         </tbody>\n  " +
@@ -110,7 +108,6 @@ public static class WebServer
                     command.CommandText = "Select * from Players where `Game ID` = {};";
                     MySqlDataReader reader = command.ExecuteReader();
                     //need a way to access game id clicked
-                    command.ExecuteNonQuery();
                     while (reader.Read())
                     {
                         response += "<tr>\n        " +
